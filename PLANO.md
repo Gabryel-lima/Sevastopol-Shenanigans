@@ -87,7 +87,7 @@ sevastopol-shenanigans/
 ├── tests/              testes da automação
 └── mods/false-contact/
     ├── mod.json        nome, autor e níveis que entram no pacote
-    ├── audio/          WAVs próprios + origem e licença
+    ├── audio/          originais/ e prontos/ (fora do Git), provisorios/ (gerados por nós)
     └── releases/       false-contact-X.Y.Z.omp
 ```
 

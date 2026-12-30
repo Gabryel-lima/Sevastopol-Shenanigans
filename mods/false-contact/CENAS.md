@@ -2,7 +2,7 @@
 
 Um segundo Alien, visível, que assusta e vai embora. O verdadeiro não muda. É a etapa depois do contato no radar.
 
-**Nada daqui rodou no jogo ainda.** Fontes: flowgraphs originais embutidos no OpenCAGE (`b8c8ea9`) e tabela de entidades do CathodeLib (`69ef3a8`).
+**Nada daqui rodou no jogo ainda.** Testes adiados pelo Gabryel em 30/12/2026. Fontes: flowgraphs originais embutidos no OpenCAGE (`b8c8ea9`) e tabela de entidades do CathodeLib (`69ef3a8`).
 
 ## O que está confirmado nos dados do jogo
 
@@ -78,8 +78,8 @@ O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um
 | `falso-ataque/bote` e `/fuga` | Corre até 2 m do jogador, para, toca um clipe de ameaça e foge | O clipe, e o teste 5 aprovado. Não usar `CMD_LaunchMeleeAttack`: é o ataque de verdade |
 | `elevador` | Entra, a porta fecha, some lá dentro | Se o Alien anda no elevador. Na M04 o jogo faz isso com um humano |
 
-## Som, ponto de vista e Doppler
+## Som, ponto de vista e eco
 
 - **Direção e distância** vêm do motor, porque o som é um evento 3D.
-- **Doppler:** não há nada com esse nome nas entidades, nos enums nem no código do OpenCAGE. Como o trajeto e a velocidade da `passagem` são fixos, dá para gravar a queda de tom no próprio WAV, no instante em que ele passa mais perto. Só vale para cenas de trajeto fixo e precisa da duração medida no teste 1.
+- **Eco nas salas:** é o efeito que o Gabryel quer. A frente dos áudios está verificando como o jogo faz isso; o resultado fica em `audio/README.md`.
 - **Música:** a cena não mexe nela. O Alien novo pode influenciar a trilha, que reage a Aliens; ouvir no teste 1.

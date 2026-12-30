@@ -59,10 +59,21 @@ Os cinco casos combinam com uma regra: o sorteio ignora tudo a partir do primeir
 - O jogo pausa ao perder o foco. A tela preta da primeira abertura era isso.
 - "Don't write saves" foi desligado em 30/12/2026 e conferido no jogo (`dont_write_saves=0`).
 
-## Falta
+## Eco das salas
 
-1. Confirmar o som de ouvido e trocar pelos áudios escolhidos.
-2. Testes 4, 5 e 6 com checkpoint e Alien de verdade.
-3. Voltar aos pesos e à espera do `ritmo.json`.
+O nível já tem 39 `SoundEnvironmentMarker`, que definem a reverberação por ambiente (`roomverb_small_room`, `roomverb_corridor`, `roomverb_Vent` e outros). Falta ouvir se os nossos sons recebem esse eco. Por isso, os áudios devem chegar secos, sem eco gravado.
+
+## Onde retomar
+
+Testes adiados pelo Gabryel em 30/12/2026. O jogo voltou a poder gravar saves; ligar "Don't write saves" antes de testar e desligar no fim.
+
+1. Entregar o Motion Tracker (ver "Para testar") e conferir o disparo pelo olhar: de costas nada, virando para a porta dispara, e repete depois da espera.
+2. Confirmar o som e o eco de ouvido, com o Gabryel jogando.
+3. Teste 0 do `CENAS.md` (PR 5): `spawn_npc` e `despawn_npc` em `SCENE_ALIEN`, com modo deus.
+4. Testes 4, 5 e 6 do `RITMO.md`. No 4, anotar se `FC_Restaurado` dispara ao morrer e recarregar.
+5. Trocar pelos áudios escolhidos e voltar aos pesos e à espera do `ritmo.json`.
+6. Só depois, o `ritmo.json` novo do PR 3 (commit 42c60c4), mantendo posição, sons, banco e `FC_Olhar`.
+
+Para voltar o nível ao original: backup `20261230-163258-652-manual`.
 
 O OpenCAGE descartou 16 aliases da raiz do nível ao gravar. Ele os marca como `unresolved`: apontavam para entidades que não existem.

@@ -1,7 +1,7 @@
 # False Contact: revisão técnica e plano (v0.2)
 
 Base: documentação oficial (opencage.co.uk/docs) e código público de `MattFiler/OpenCAGE` (commit `b8c8ea9`, 29/10/2026) e `OpenCAGE/CathodeLib` (`69ef3a8`, 24/10/2026), lidos em 30/12/2026.
-Nada foi testado no jogo. "CONFIRMADO" abaixo significa "consta na documentação ou no código", não "funciona na sua máquina".
+O que já foi testado no jogo está em `mods/false-contact/MONTAGEM.md`. "CONFIRMADO" abaixo significa "consta na documentação ou no código", não "funciona na sua máquina".
 
 ## 1. Auditoria das afirmações do brief
 

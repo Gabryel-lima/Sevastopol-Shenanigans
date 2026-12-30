@@ -5,7 +5,7 @@ Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automaç�
 
 ## Estado
 - Fase 0 (ambiente): feita em 30/12/2026 no PC do Gabryel (Epic, reconhecida como `EPIC_GAMES_STORE`).
-- Contato falso montado e gravado em `PRODUCTION/SCI_HOSPITALLOWER`, ainda não visto no jogo. Detalhes e próximo passo: `mods/false-contact/MONTAGEM.md`.
+- Contato falso montado e gravado em `PRODUCTION/SCI_HOSPITALLOWER`, visto no radar do jogo; som ainda não confirmado de ouvido. Detalhes e próximo passo: `mods/false-contact/MONTAGEM.md`.
 
 ## Regras
 - Não alterar arquivos do jogo sem backup e sem o usuário saber. Não apagar backups. Não patchear o `AI.exe` por conta própria.

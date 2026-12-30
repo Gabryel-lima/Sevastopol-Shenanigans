@@ -11,11 +11,12 @@ Requer Windows, Git, o jogo (Epic, Steam ou GOG) e, para instalar mods, o OpenCA
 ```powershell
 git clone https://github.com/Gabryel-lima/Sevastopol-Shenanigans.git
 cd Sevastopol-Shenanigans
-.\mod.cmd status
-.\mod.cmd backup
+.\setup.cmd
 ```
 
-`.\mod.cmd help` lista os outros comandos: `restore`, `export`, `install`, `update` e `uninstall`.
+O `setup.cmd` (também funciona com dois cliques) acha o jogo, faz o primeiro backup e registra o jogo no OpenCAGE. Deixe o jogo e o OpenCAGE fechados.
+
+`.\mod.cmd help` lista os outros comandos: `status`, `backup`, `restore`, `export`, `install`, `update` e `uninstall`.
 
 A automação foi testada só com jogo e OpenCAGE simulados, ainda não no Windows. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`).
 

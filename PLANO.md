@@ -106,6 +106,7 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 
 | Comando | Faz |
 |---|---|
+| `mod setup` | Acha o jogo, faz o primeiro backup e registra o jogo no OpenCAGE (`OpenCAGE Settings.json`, com cópia `.bak`) |
 | `mod status` | Mostra jogo, loja, OpenCAGE, saves e backups. Não altera o jogo. |
 | `mod backup [-Level X]` | Copia `AI.exe`, saves e, se pedido, um nível para `%LOCALAPPDATA%\AlienIsolationMods\backups` |
 | `mod restore -Item Exe\|Saves\|Level` | Devolve do backup, guardando antes o estado atual |
@@ -120,4 +121,4 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 
 **IDs.** O OpenCAGE dá um ID novo a cada exportação. O `install` reconhece a versão anterior por nome e autor, aplica a nova e só então remove a velha. Por isso, não mudar `name`/`author` do `mod.json` depois da primeira versão.
 
-**Verificação.** 12 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. Ainda não executado em Windows, nem no PowerShell 5.1, nem com o OpenCAGE real. O caminho dos saves na Epic é uma suposição que o `mod status` confirma.
+**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. Ainda não executado em Windows, nem no PowerShell 5.1, nem com o OpenCAGE real. O caminho dos saves na Epic é uma suposição que o `mod status` confirma.

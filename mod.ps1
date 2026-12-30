@@ -3,6 +3,7 @@
     Automação dos mods de Alien: Isolation (OpenCAGE).
 
 .DESCRIPTION
+    mod setup               Acha o jogo, faz o primeiro backup e registra o jogo no OpenCAGE.
     mod status              Mostra jogo, OpenCAGE, backups e mods instalados. Não altera nada.
     mod backup              Copia AI.exe e saves para fora do jogo (-Level inclui um nível).
     mod restore -Item Exe   Devolve do backup: Exe, Saves ou Level (com -Level).
@@ -20,7 +21,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'status', 'backup', 'restore', 'install', 'uninstall', 'update', 'export')]
+    [ValidateSet('help', 'setup', 'status', 'backup', 'restore', 'install', 'uninstall', 'update', 'export')]
     [string]$Command = 'help',
     [string]$Mod = 'false-contact',
     [string]$GamePath,
@@ -111,7 +112,19 @@ function Find-Game {
         try { $manifest = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
         if ("$($manifest.DisplayName) $($manifest.InstallLocation)" -match 'Alien.{0,3}Isolation') { $candidates += $manifest.InstallLocation }
     }
+    $launcher = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
+    if (Test-Path -LiteralPath $launcher) {
+        try { $installed = (Get-Content -LiteralPath $launcher -Raw -Encoding UTF8 | ConvertFrom-Json).InstallationList } catch { $installed = @() }
+        foreach ($entry in @($installed)) { if ($entry) { $candidates += $entry.InstallLocation } }
+    }
     foreach ($library in Get-SteamLibraries) { $candidates += (Join-Path $library 'steamapps\common\Alien Isolation') }
+    # Pastas comuns de jogos em todos os discos, só um nível abaixo (AI.exe + DATA\ENV confirmam)
+    foreach ($drive in @(Get-PSDrive -PSProvider FileSystem)) {
+        foreach ($folder in '', 'Epic Games', 'Program Files\Epic Games', 'Program Files (x86)\Epic Games', 'Games', 'Jogos', 'GOG Games') {
+            $base = Join-Path $drive.Root $folder
+            $candidates += @(Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'Alien' } | ForEach-Object { $_.FullName })
+        }
+    }
     return @($candidates | ForEach-Object { Resolve-AlienPath $_ } | Where-Object { $_ } | Select-Object -Unique)
 }
 
@@ -137,7 +150,9 @@ function Get-Game {
 
 function Get-OpenCage {
     $candidates = @($OpenCagePath, (Get-Config)['OpenCagePath'])
-    foreach ($library in Get-SteamLibraries) { $candidates += (Join-Path $library 'steamapps\common\OpenCAGE') }
+    foreach ($library in Get-SteamLibraries) {
+        $candidates += @(Get-ChildItem -Path (Join-Path $library 'steamapps\common\*\OpenCAGE.MCP.exe') -ErrorAction SilentlyContinue | ForEach-Object { $_.DirectoryName })
+    }
     foreach ($c in $candidates) {
         if ($c -and (Test-Path -LiteralPath (Join-Path $c 'OpenCAGE.MCP.exe'))) {
             Save-Config 'OpenCagePath' $c
@@ -145,6 +160,25 @@ function Get-OpenCage {
         }
     }
     return $null
+}
+
+function Register-Game {
+    # O OpenCAGE guarda as instalações em GameDirectories; a primeira é a que ele abre
+    param([string]$Game, [string]$Folder)
+    $file = Join-Path $Folder 'OpenCAGE Settings.json'
+    $settings = [PSCustomObject]@{}
+    if (Test-Path -LiteralPath $file) { $settings = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json }
+    $current = @()
+    if ($settings.PSObject.Properties['GameDirectories']) { $current = @($settings.GameDirectories | Where-Object { $_ }) }
+    if ($current.Count -and (Resolve-AlienPath $current[0]) -eq $Game) { Write-Log 'O jogo já está registrado no OpenCAGE.' 'OK'; return }
+    if (Get-Process -Name 'OpenCAGE' -ErrorAction SilentlyContinue) { throw 'Feche o OpenCAGE (inclusive a janela que pede o AI.exe) e rode o setup de novo.' }
+    if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination "$file.bak" -Force }
+    $all = @($Game) + @($current | Where-Object { (Resolve-AlienPath $_) -ne $Game })
+    $settings | Add-Member -NotePropertyName 'GameDirectories' -NotePropertyValue $all -Force
+    $json = $settings | ConvertTo-Json -Depth 50
+    # Sem BOM, como o próprio OpenCAGE grava
+    [IO.File]::WriteAllText($file, $json, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Log 'Jogo registrado no OpenCAGE: ele não vai mais pedir o AI.exe.' 'OK'
 }
 
 function Get-StoreName {
@@ -448,6 +482,7 @@ function Export-Mod {
 function Update-Project {
     & git -C $Root pull --ff-only
     if ($LASTEXITCODE -ne 0) { throw 'git pull falhou. Nada foi instalado.' }
+    if (-not (Get-LatestRelease (Get-ModInfo))) { Write-Log 'Projeto atualizado. Ainda não há pacote do mod para instalar.' 'OK'; return }
     # Processo novo: o pull pode ter atualizado este próprio script
     $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Root 'mod.ps1'), 'install', '-Mod', $Mod, '-BackupRoot', $BackupRoot)
     if ($GamePath) { $again += @('-GamePath', $GamePath) }
@@ -455,6 +490,16 @@ function Update-Project {
     if ($Force) { $again += '-Force' }
     & (Get-Process -Id $PID).Path @again
     if ($LASTEXITCODE -ne 0) { throw 'O install falhou (veja acima).' }
+}
+
+function Invoke-Setup {
+    param([string]$Game)
+    Assert-GameClosed
+    if (@(Get-Backups $Game).Count -eq 0) { New-Backup -Game $Game -Label 'inicial' }
+    $folder = Get-OpenCage
+    if ($folder) { Register-Game $Game $folder }
+    Show-Status $Game
+    if (-not $folder) { Write-Log 'Instale o OpenCAGE pela Steam e rode o setup de novo.' 'WARN' }
 }
 
 function Show-Status {
@@ -487,6 +532,7 @@ try {
     else {
         $game = Get-Game
         switch ($Command) {
+            'setup' { Invoke-Setup $game }
             'status' { Show-Status $game }
             'backup' { Assert-GameClosed; New-Backup -Game $game }
             'restore' { Invoke-Restore $game }

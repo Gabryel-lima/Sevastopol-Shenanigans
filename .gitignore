@@ -1,0 +1,8 @@
+config.local.json
+logs/
+# Nunca versionar arquivos do jogo
+AI.exe
+*.PAK
+*.PCK
+*.BNK
+__pycache__/

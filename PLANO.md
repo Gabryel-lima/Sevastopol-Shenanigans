@@ -121,7 +121,7 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 
 **IDs.** O OpenCAGE dá um ID novo a cada exportação. O `install` reconhece a versão anterior por nome e autor, aplica a nova e só então remove a velha. Por isso, não mudar `name`/`author` do `mod.json` depois da primeira versão.
 
-**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. No Windows 11, com PowerShell 5.1, jogo da Epic e OpenCAGE reais, rodaram `setup` e `backup` (com e sem nível); os outros comandos, não. O caminho dos saves na Epic continua sem confirmação: o PC ainda não tinha saves.
+**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. No Windows 11, com PowerShell 5.1, jogo da Epic e OpenCAGE reais, rodaram `setup` e `backup` (com e sem nível); os outros comandos, não. O caminho dos saves na Epic foi confirmado: o jogo criou `%LOCALAPPDATA%\The Creative Assembly\Alien Isolation` na primeira abertura.
 
 **Busca do jogo.** Em três etapas, parando na primeira que acha: registros das lojas e do Windows, pastas típicas de cada loja em todos os discos e na pasta do usuário, e varredura por `AI.exe` até 6 pastas de profundidade. Só vale se houver `DATA\ENV` ao lado. No PC do Gabryel cada etapa achou o jogo sozinha, a varredura do disco C em 1,5 s. As pastas da GOG e da Xbox não foram testadas com o jogo.
 

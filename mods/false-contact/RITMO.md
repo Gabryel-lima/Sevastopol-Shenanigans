@@ -3,7 +3,7 @@
 Desenho pronto para montar no editor. O grafo está em [`ritmo.json`](ritmo.json), no formato que a ferramenta `create_composite` do `OpenCAGE.MCP.exe` recebe.
 
 **O que está confirmado:** os 31 nós, 66 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo.
-**O que o jogo já mostrou** (30/12/2026, detalhes no `MONTAGEM.md` do PR 4): a primeira versão do grafo (21 nós, 46 links, sem o vigia do Alien nem a cena) carrega, o contato aparece no radar e some em cerca de 6 s, e a trava, a espera e o "só uma vez" funcionam.
+**O que o jogo já mostrou** (30/12/2026, detalhes no [`MONTAGEM.md`](MONTAGEM.md)): a primeira versão do grafo (21 nós, 46 links, sem o vigia do Alien nem a cena) carrega, o contato aparece no radar e some em cerca de 6 s, e a trava, a espera e o "só uma vez" funcionam.
 **O que falta:** recarregar um checkpoint com o contato ativo, a reação ao Alien e confirmar o som de ouvido. A simulação (`python3 tests/test_ritmo.py`) prova que a lógica é coerente, não que o motor a siga.
 
 ## O jogo já faz isso
@@ -81,7 +81,7 @@ Na raiz, por proxy quando a entidade estiver em outro composite. No SCI_HOSPITAL
 | `BackstagePlayerDetection_2.activated` | `FC.Vigiar` |
 | `BackstagePlayerDetection_2.deactivated` | `FC.Alien_Saiu` |
 
-Só depois que a cena `passagem` (PR 5) passar nos testes dela:
+Só depois que a cena `passagem` passar nos testes do [`CENAS.md`](CENAS.md):
 
 | De | Para |
 |---|---|
@@ -120,8 +120,8 @@ No nível já montado, trocar o composite pelo novo mantendo posição, sons e b
 | 5 | Repetir o 4 com um checkpoint salvo durante o contato | Igual | Não testado |
 | 6 | Ser percebido pelo Alien com o contato ativo | O contato some na hora. Anotar qual vigia disparou | Parcial: funciona ligando `FC_Perigo` à mão; falta um Alien real |
 | 7 | Peso 1 na saída 5 e 0,0001 nas outras, duas vezes | O absurdo toca só na primeira | Passou, disparando o sorteio direto |
-| 8 | Cena ligada, `Weighting_06` = 1 e 0,0001 nas outras | O falso Alien cruza sem se cancelar e o ritmo volta | Depende do PR 5 |
-| 9 | Repetir o 8 com o Alien verdadeiro atacando | A cena é cortada | Depende do PR 5 |
+| 8 | Cena ligada, `Weighting_06` = 1 e 0,0001 nas outras | O falso Alien cruza sem se cancelar e o ritmo volta | Depende dos testes do `CENAS.md` |
+| 9 | Repetir o 8 com o Alien verdadeiro atacando | A cena é cortada | Depende dos testes do `CENAS.md` |
 
 No teste 4, conferir também se `FC_Restaurado` dispara. Num salto para o checkpoint `Entry` (`game.jump_checkpoint`) ele não apareceu no registro, mas isso não é o mesmo que morrer e recarregar.
 

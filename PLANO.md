@@ -12,7 +12,7 @@ Nada foi testado no jogo. "CONFIRMADO" abaixo significa "consta na documentaçã
 | "Nunca aplicar patch no executável" | **INCOMPATÍVEL com a ferramenta** | O Launch Game altera o `AI.exe`. A regra viável é: nenhum patch *nosso*, e cópia limpa do `AI.exe` guardada fora do jogo. |
 | Backup Manager basta como backup | **REFUTADO** | Cobre só a pasta do nível em `DATA/ENV`, e por padrão grava em `DATA/MODTOOLS/BACKUPS`, dentro do próprio jogo. Não cobre `AI.exe`, sons globais, configs nem saves. |
 | `MotionTrackerPing` tem `FakePosition`, `start_ping`, `stop_ping` | **CONFIRMADO** | Documentação e tabela de entidades. É *tudo* que se sabe: nada descreve o comportamento. |
-| O ping falso aparece no radar como contato comum | **PROVÁVEL** | O jogo original já usa `MotionTrackerPing` assim, por exemplo na M10 e na M25 (ver `mods/false-contact/RITMO.md`). Falta ver no jogo. |
+| O ping falso aparece no radar como contato comum | **CONFIRMADO no jogo** | O jogo original já usa `MotionTrackerPing` assim, por exemplo na M10 e na M25 (ver `mods/false-contact/RITMO.md`). O ponto foi visto no radar em 30/12/2026. |
 | `PlayerTriggerBox`, `LogicOnce`, `LogicDelay`, `TriggerSwitch` | **CONFIRMADO** | Existem com os pinos citados. Há opções melhores, ver seção 3. |
 | `VariableString` *pode* alimentar o `SoundLoadBank` | **Impreciso** | É *necessário* ligar. Segundo o código do editor, o jogo não lê o nome digitado direto em `sound_bank`. |
 | Soundbank próprio, sem Wwise, herdando áudio 3D | **CONFIRMADO** | Com restrição: o banco pertence a **um nível**. Usar em 10 níveis exige criá-lo 10 vezes. |

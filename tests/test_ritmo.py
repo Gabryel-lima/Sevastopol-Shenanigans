@@ -35,7 +35,10 @@ class Sim:
             else: e["trava"][ent] = True; self.sai(ent, "on_success")
         elif T == "TriggerWeightedRandom":
             p = [(i, self.par[ent].get(f"Weighting_{i:02}", 0)) for i in range(1, 11)]
+            # Medido no jogo: tudo a partir do primeiro peso zero é ignorado (regra deduzida, ver RITMO.md)
+            p = p[:next((n for n, x in enumerate(p) if not x[1]), 10)]
             if not self.par[ent]["allow_same_pin_in_succession"]: p = [x for x in p if x[0] != e["ultimo"]]
+            if not p: return  # nenhuma saída: a trava fica fechada
             e["ultimo"] = self.rng.choices([x[0] for x in p], [x[1] for x in p])[0]
             self.log.append((self.t, "sorteio", e["ultimo"])); self.sai(ent, f"Random_{e['ultimo']}")
         elif T == "TriggerDelay":
@@ -99,6 +102,16 @@ class Ritmo(unittest.TestCase):
         usados = {l["param"] for l in GRAFO["links"] if l["from"] == "FC_Sorteio"}
         pesos = {f"Random_{int(k[-2:])}" for k, v in Sim().par["FC_Sorteio"].items() if k.startswith("Weighting") and v}
         self.assertEqual(usados, pesos, "saída com peso e sem link deixaria a trava fechada para sempre")
+        self.assertEqual(pesos, {f"Random_{i + 1}" for i in range(len(pesos))}, "peso zero no meio corta as saídas seguintes")
+
+    def test_versao_de_teste(self):
+        """Isolar a saída 3: com zeros a trava morre, como no jogo; com 0,0001 funciona."""
+        for outros, vivo in ((0, False), (0.0001, True)):
+            s = Sim(1); s.par["FC_Espera"] = {"Sec": 5}
+            s.par["FC_Sorteio"] = dict({f"Weighting_0{i}": outros for i in (1, 2, 4, 5)}, Weighting_03=1, allow_same_pin_in_succession=True)
+            for _ in range(3): s.entra(); s.ate(s.t + 30)
+            self.assertEqual([x[2] for x in s.log if x[1] == "sorteio"], [3, 3, 3] if vivo else [])
+            self.assertEqual(bool(s.est["trava"]["FC_Trava"]), not vivo)
 
     def test_nunca_prende_nem_sobrepoe(self):
         for rearme in ("reinicia", "paralelo"):

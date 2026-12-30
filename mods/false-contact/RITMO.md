@@ -3,7 +3,8 @@
 Desenho pronto para montar no editor. O grafo está em [`ritmo.json`](ritmo.json), no formato que a ferramenta `create_composite` do `OpenCAGE.MCP.exe` recebe.
 
 **O que está confirmado:** os 21 nós, 46 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo.
-**O que é suposição:** como o jogo os executa. Nada foi testado no jogo. A simulação (`python3 tests/test_ritmo.py`) prova que a lógica é coerente, não que o motor a siga.
+**O que o jogo já mostrou** (30/12/2026, detalhes no `MONTAGEM.md` do PR 4): o grafo carrega, o contato aparece no radar e some em cerca de 6 s, e a trava, a espera e o "só uma vez" funcionam.
+**O que falta:** recarregar um checkpoint com o contato ativo, a reação ao Alien e confirmar o som de ouvido. A simulação (`python3 tests/test_ritmo.py`) prova que a lógica é coerente, não que o motor a siga.
 
 ## O jogo já faz isso
 
@@ -16,7 +17,7 @@ Os flowgraphs originais embutidos no OpenCAGE (`b8c8ea9`) mostram 9 entidades `M
 | `M07_Pt1`, `M21_Pt01` | O fim do ping é contado a partir de `started_ping`. |
 | `VendMachine_Drink` | `PlayerTriggerBox` → `LogicOnce` → `TriggerWeightedRandom`: o mesmo esqueleto usado aqui. |
 
-Isso torna improvável que o ping falso não funcione. A aparência no radar ainda precisa ser vista.
+O teste no jogo confirmou: o ponto aparece no radar.
 
 ## Fluxo
 
@@ -34,6 +35,7 @@ Limpeza (checkpoint restaurado, perigo ou Cancelar):
 ## Decisões
 
 - **"Nada" precisa de link.** A trava só reabre no fim da espera. Uma saída com peso e sem link deixaria a trava fechada para sempre.
+- **Nenhum peso pode ser zero antes da última saída usada.** No jogo, o sorteio ignorou tudo a partir do primeiro zero. Com a saída 1 em zero, nada sai, a espera não começa e a trava fica fechada. Para anular uma saída, usar 0,0001. A regra foi deduzida de 5 combinações, com 4 disparos cada; não está documentada.
 - **"Nada" ocupa duas saídas.** Com `allow_same_pin_in_succession` desligado, uma única saída de "nada" nunca sairia duas vezes seguidas, e o jogador aprenderia que depois do silêncio sempre vem algo.
 - **Peso não é frequência.** Proibir repetição achata os pesos. Pela simulação:
 
@@ -65,21 +67,23 @@ O desenho não depende da resposta: `CheckpointRestoredNotify.restored`, que o j
 1. Criar com `create_composite`, passando `ritmo.json`, mais `place_in: "root"` e a posição da região. Salvar e recarregar o nível: um composite novo não entra pelo Live Link.
 2. Mover `FC_Contato` para um lugar plausível, a 8–18 m, que o jogador não veja (o alcance padrão em `SetMotionTrackerRange` é 20). Ajustar `half_dimensions` de `FC_Zona`.
 3. Definir `sound_event` em `FC_Som_Plausivel` e `FC_Som_Absurdo`. O banco é carregado à parte (ver `PLANO.md`).
-4. **Versão de teste:** `Weighting_03` = 1, os outros 0, `allow_same_pin_in_succession` = true, `FC_Espera.Sec` = 5. O `true` é necessário: com uma só saída possível, proibir repetição não deixa opção.
+4. **Versão de teste:** `Weighting_03` = 1, os pesos 1, 2, 4 e 5 = 0,0001 (nunca 0, ver Decisões), `allow_same_pin_in_succession` = true, `FC_Espera.Sec` = 5. O `true` é necessário: proibir repetição obrigaria o sorteio a alternar com as outras saídas. Voltar aos valores do `ritmo.json` antes de distribuir.
 5. Usar uma região longe de pontos de salvamento.
 
 `Disparar` e `Cancelar` são pinos do composite, para acionar sem andar até a região.
 
 ## Testes no jogo, em ordem
 
-| # | Fazer | Esperado |
-|---|---|---|
-| 1 | Entrar na região | Um contato, que some em cerca de 6 s |
-| 2 | Sair e voltar durante o contato e na espera | Nada de novo |
-| 3 | Voltar depois da espera | Novo contato |
-| 4 | Recarregar o checkpoint com o contato ativo | Radar limpo; a região volta em cerca de 20 s |
-| 5 | Repetir o 4 com um checkpoint salvo durante o contato | Igual |
-| 6 | Ser percebido por um inimigo com o contato ativo | O contato some na hora |
-| 7 | Peso 1 só na saída 5, duas vezes | O absurdo toca só na primeira |
+| # | Fazer | Esperado | Situação |
+|---|---|---|---|
+| 1 | Entrar na região | Um contato, que some em cerca de 6 s | Passou |
+| 2 | Sair e voltar durante o contato e na espera | Nada de novo | Passou durante o contato; na espera, falta |
+| 3 | Voltar depois da espera | Novo contato | Passou |
+| 4 | Recarregar o checkpoint com o contato ativo | Radar limpo; a região volta em cerca de 20 s | Não testado |
+| 5 | Repetir o 4 com um checkpoint salvo durante o contato | Igual | Não testado |
+| 6 | Ser percebido por um inimigo com o contato ativo | O contato some na hora | Parcial: funciona ligando `FC_Perigo` à mão; falta um inimigo real |
+| 7 | Peso 1 na saída 5 e 0,0001 nas outras, duas vezes | O absurdo toca só na primeira | Passou, disparando o sorteio direto |
+
+No teste 4, conferir também se `FC_Restaurado` dispara. Num salto para o checkpoint `Entry` (`game.jump_checkpoint`) ele não apareceu no registro, mas isso não é o mesmo que morrer e recarregar.
 
 Se o 4 falhar, religar a Limpeza com 1 s de atraso no pino `trigger`: `restored` pode disparar antes de o estado voltar.

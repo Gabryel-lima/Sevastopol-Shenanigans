@@ -3,7 +3,7 @@ Uso: python3 tests/test_ritmo.py          (testes)
      python3 tests/test_ritmo.py medir    (frequência de cada variação)
 O comportamento de cada entidade aqui é uma SUPOSIÇÃO tirada dos nomes dos pinos.
 Prova que a lógica é coerente, não que o jogo a execute assim."""
-import copy, json, random, sys, unittest
+import copy, itertools, json, random, sys, unittest
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -19,7 +19,7 @@ class Sim:
         self.par = {e["ref"]: e.get("parameters", {}) for e in grafo["entities"]}
         self.saidas = defaultdict(list)
         for l in grafo["links"]: self.saidas[l["from"], l["param"]].append((l["to"], l["to_param"]))
-        self.est = {"trava": {}, "zona": True, "perigo": False, "ultimo": None, "timers": [], "ping": False, "sons": []}
+        self.est = {"trava": {}, "zona": True, "bool": {}, "vigia": True, "cena": False, "ultimo": None, "timers": [], "ping": False, "sons": []}
         self.log = []
 
     def sai(self, ent, pino):
@@ -28,7 +28,16 @@ class Sim:
 
     def chama(self, ent, m):
         T, e = self.tipo[ent], self.est
-        if T == "LogicGate": self.sai(ent, "on_allowed" if e["perigo"] else "on_disallowed")
+        if ent == "Cena":  # FA_Passagem: o Alien some em até 8 s e a cena avisa 10 s depois
+            self.log.append((self.t, "cena", self.perigo())); e["cena"] = True; self.agenda("cena_fim", self.rng.uniform(2, 8))
+            if e["vigia"]: self.sai("FC_Vigia", "Aware")  # pior caso: o falso Alien conta como ameaça
+        elif ent == "Cena_Cancelar":
+            if e["cena"]: self.fim_cena()
+        elif ent == "FC_Vigia":
+            e["vigia"] = m == "apply_start"
+            if not e["vigia"]: self.sai(ent, "stop_applied")
+        elif T == "LogicGate":
+            nome = self.saidas[ent, "allow"][0][0]; self.sai(ent, "on_allowed" if e["bool"].get(nome) else "on_disallowed")
         elif T == "LogicOnce":
             if m == "reset": e["trava"][ent] = False
             elif e["trava"].get(ent): self.sai(ent, "on_failure")
@@ -48,19 +57,30 @@ class Sim:
                 self.n += 1; e["timers"].append((self.t + self.par[ent]["Sec"], self.n, ent)); self.sai(ent, "triggered")
         elif T == "MotionTrackerPing":
             if m == "start_ping":
-                self.log.append((self.t, "sobreposto" if e["ping"] else "ping", e["perigo"])); e["ping"] = True
+                self.log.append((self.t, "sobreposto" if e["ping"] or e["cena"] else "ping", self.perigo())); e["ping"] = True
                 self.sai(ent, "started_ping")
             else: e["ping"] = False; self.sai(ent, "stopped_ping")
         elif T == "Sound":
-            if m == "start": self.log.append((self.t, ent, e["perigo"]))
+            if m == "start": self.log.append((self.t, ent, self.perigo()))
         elif T == "PlayerTriggerBox": e["zona"] = m == "enable"
         elif T == "VariableBool":
-            e["perigo"] = m == "set_true"; self.sai(ent, "set_to_true" if e["perigo"] else "set_to_false")
+            e["bool"][ent] = m == "set_true"; self.sai(ent, "set_to_true" if e["bool"][ent] else "set_to_false")
         else: raise AssertionError(f"{ent}.{m} não modelado")
+
+    def perigo(self): return any(self.est["bool"].values())
+
+    def agenda(self, nome, seg): self.n += 1; self.est["timers"].append((self.t + seg, self.n, nome))
+
+    def sem_cena(self): self.est["cena"] = False; self.est["timers"] = [x for x in self.est["timers"] if x[2] not in ("cena_fim", "cena_aviso")]
+
+    def fim_cena(self): self.sem_cena(); self.agenda("cena_aviso", 10)
 
     def ate(self, t):
         while self.est["timers"] and min(self.est["timers"])[0] <= t:
-            x = min(self.est["timers"]); self.est["timers"].remove(x); self.t = x[0]; self.sai(x[2], "delayed_trigger")
+            x = min(self.est["timers"]); self.est["timers"].remove(x); self.t = x[0]
+            if x[2] == "cena_fim": self.fim_cena()
+            elif x[2] == "cena_aviso": self.sai("Cena_Terminou", "Cena_Terminou")
+            else: self.sai(x[2], "delayed_trigger")
         self.t = t
 
     def entra(self):
@@ -71,7 +91,8 @@ class Sim:
         ping = self.est["ping"]; t0, est = copy.deepcopy(salvo)
         est["timers"] = [] if "sem_timers" in modo else [(a - t0 + self.t, b, c) for a, b, c in est["timers"]]
         if "ping_orfao" in modo: est["ping"] = ping or est["ping"]
-        self.est = est; self.sai("FC_Restaurado", "restored")
+        self.est = est; self.fim_cena()  # a cena tem limpeza própria e sempre avisa depois de restaurar
+        self.sai("FC_Restaurado", "restored")
 
 
 MODOS = [(), ("sem_timers",), ("ping_orfao",), ("sem_timers", "ping_orfao")]
@@ -81,16 +102,22 @@ def sem(grafo, ent):
     g = copy.deepcopy(grafo); g["links"] = [l for l in g["links"] if l["from"] != ent]; return g
 
 
+def com_cena():
+    g = copy.deepcopy(GRAFO); next(e for e in g["entities"] if e["ref"] == "FC_Sorteio")["parameters"]["Weighting_06"] = .3; return g
+
+
 def fuzz(semente, rearme, modo, grafo=GRAFO):
     s = Sim(semente, rearme, grafo); r = random.Random(semente + 1); salvo = (0.0, copy.deepcopy(s.est))
     for _ in range(60):
         s.ate(s.t + r.choice([.1, 1, 3, 5, 15, 40, 100]))
         a = r.random()
         if a < .55: s.entra()
-        elif a < .70: s.sai("FC_Vigia", r.choice(["Suspicious", "Aware", "Unaware"]))
+        elif a < .63:
+            if s.est["vigia"]: s.sai("FC_Vigia", r.choice(["Suspicious", "Aware", "Unaware"]))
+        elif a < .70: s.sai("FC_Vigia_Alien", r.choice(["Attack_set", "Search_set", "Backstage_set"]))
         elif a < .85: salvo = (s.t, copy.deepcopy(s.est))
         else: s.recarrega(salvo, modo)
-    s.sai("FC_Vigia", "Unaware"); s.ate(s.t + 200)
+    s.sai("FC_Vigia", "Unaware"); s.sai("FC_Vigia_Alien", "Backstage_set"); s.ate(s.t + 200)
     return s
 
 
@@ -101,7 +128,7 @@ class Ritmo(unittest.TestCase):
         for l in GRAFO["links"]: self.assertLessEqual({l["from"], l["to"]}, refs)
         usados = {l["param"] for l in GRAFO["links"] if l["from"] == "FC_Sorteio"}
         pesos = {f"Random_{int(k[-2:])}" for k, v in Sim().par["FC_Sorteio"].items() if k.startswith("Weighting") and v}
-        self.assertEqual(usados, pesos, "saída com peso e sem link deixaria a trava fechada para sempre")
+        self.assertGreaterEqual(usados, pesos, "saída com peso e sem link deixaria a trava fechada para sempre")
         self.assertEqual(pesos, {f"Random_{i + 1}" for i in range(len(pesos))}, "peso zero no meio corta as saídas seguintes")
 
     def test_versao_de_teste(self):
@@ -113,18 +140,25 @@ class Ritmo(unittest.TestCase):
             self.assertEqual([x[2] for x in s.log if x[1] == "sorteio"], [3, 3, 3] if vivo else [])
             self.assertEqual(bool(s.est["trava"]["FC_Trava"]), not vivo)
 
+    def test_so_o_alien_verdadeiro_corta_a_cena(self):
+        for real in (False, True):
+            s = Sim(1); s.est["trava"]["FC_Trava"] = True; s.sai("FC_Sorteio", "Random_6"); s.ate(1)
+            self.assertTrue(s.est["cena"], "o falso Alien cancelou a própria cena")
+            if real: s.sai("FC_Vigia_Alien", "Attack_set")
+            self.assertEqual(s.est["cena"], not real)
+            s.ate(200); self.assertFalse(s.est["trava"]["FC_Trava"]); self.assertTrue(s.est["vigia"])
+
     def test_nunca_prende_nem_sobrepoe(self):
-        for rearme in ("reinicia", "paralelo"):
-            for modo in MODOS:
-                for i in range(1500):
-                    with self.subTest(rearme=rearme, modo=modo, semente=i):
-                        s = fuzz(i, rearme, modo)
-                        self.assertFalse(s.est["ping"], "ping preso")
-                        self.assertFalse(s.est["trava"].get("FC_Trava"), "trava morta")
-                        self.assertTrue(s.est["zona"], "zona desligada")
-                        self.assertNotIn("sobreposto", [x[1] for x in s.log])
-                        self.assertFalse([x for x in s.log if x[1] in ("ping", "FC_Som_Plausivel", "FC_Som_Absurdo") and x[2]],
-                                         "contato ou som durante perigo")
+        for grafo, rearme, modo in itertools.product((GRAFO, com_cena()), ("reinicia", "paralelo"), MODOS):
+            for i in range(600):
+                with self.subTest(rearme=rearme, modo=modo, semente=i, cena=grafo is not GRAFO):
+                    s = fuzz(i, rearme, modo, grafo)
+                    self.assertFalse(s.est["ping"], "ping preso")
+                    self.assertFalse(s.est["trava"].get("FC_Trava"), "trava morta")
+                    self.assertTrue(s.est["zona"], "zona desligada")
+                    self.assertNotIn("sobreposto", [x[1] for x in s.log])
+                    self.assertFalse([x for x in s.log if x[1] in ("ping", "cena", "FC_Som_Plausivel", "FC_Som_Absurdo") and x[2]],
+                                     "contato ou som durante perigo")
 
     def test_sem_limpeza_o_ping_prende(self):
         """Confere que a simulação enxerga o defeito que a limpeza corrige."""

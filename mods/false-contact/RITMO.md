@@ -2,8 +2,8 @@
 
 Desenho pronto para montar no editor. O grafo está em [`ritmo.json`](ritmo.json), no formato que a ferramenta `create_composite` do `OpenCAGE.MCP.exe` recebe.
 
-**O que está confirmado:** os 21 nós, 46 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo.
-**O que o jogo já mostrou** (30/12/2026, detalhes no `MONTAGEM.md` do PR 4): o grafo carrega, o contato aparece no radar e some em cerca de 6 s, e a trava, a espera e o "só uma vez" funcionam.
+**O que está confirmado:** os 31 nós, 66 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo.
+**O que o jogo já mostrou** (30/12/2026, detalhes no `MONTAGEM.md` do PR 4): a primeira versão do grafo (21 nós, 46 links, sem o vigia do Alien nem a cena) carrega, o contato aparece no radar e some em cerca de 6 s, e a trava, a espera e o "só uma vez" funcionam.
 **O que falta:** recarregar um checkpoint com o contato ativo, a reação ao Alien e confirmar o som de ouvido. A simulação (`python3 tests/test_ritmo.py`) prova que a lógica é coerente, não que o motor a siga.
 
 ## O jogo já faz isso
@@ -22,11 +22,12 @@ O teste no jogo confirmou: o ponto aparece no radar.
 ## Fluxo
 
 ```
-Zona ─► Portão (há perigo?) ─não─► Trava ─► Sorteio
+Zona ─► dois Portões (há perigo?) ─não─► Trava ─► Sorteio
 Sorteio 1, 2 ─► nada ───────────────────────────────► Espera 90 s ─► reabre a Trava
 Sorteio 3    ─► ping ───────────► Duração 6 s ─► fim ─► Espera
 Sorteio 4    ─► ping + som plausível ─► idem
 Sorteio 5    ─► ping, som absurdo 2,5 s depois ─► idem   (uma vez; depois vale como "nada")
+Sorteio 6    ─► cena do falso Alien ─► Terminou ─► Espera   (peso 0 até a cena ser ligada)
 
 Limpeza (checkpoint restaurado, perigo ou Cancelar):
   desliga a Zona, aborta os tempos, para ping e sons ─► 20 s ─► religa a Zona e reabre a Trava
@@ -59,8 +60,40 @@ O desenho não depende da resposta: `CheckpointRestoredNotify.restored`, que o j
 
 ## Não esconder um ataque real
 
-`NPC_Highest_Awareness_Monitor` com `CheckAllNPCs` marca perigo quando algum inimigo suspeita, procura ou percebe o jogador. Com perigo nada começa, e o que estiver ativo é cortado.
-**É a parte menos certa.** Não confirmei se o Alien entra nesse monitor, e se ele falhar os eventos continuam acontecendo. Também não cobre um Alien perto que ainda não percebeu o jogador. Testar antes de distribuir.
+Dois vigias, cada um com seu portão. Com perigo em qualquer um nada começa, e o que estiver ativo é cortado, inclusive a cena.
+
+| Vigia | Observa | Certeza |
+|---|---|---|
+| `FC_Vigia_Alien` (`NPC_multi_behaviour_monitor`) | Só o Alien ligado ao pino `Alien`. Perigo quando ele ataca, procura, suspeita ou sabe do jogador; acaba quando ele volta aos dutos (`Backstage_set`) | O jogo faz igual em `Audio_Alien_AI_Monitor`, na M10. Falta testar aqui |
+| `FC_Vigia` (`NPC_Highest_Awareness_Monitor`, `CheckAllNPCs`) | Qualquer NPC, como humanos e androides | Não se sabe se enxerga o Alien |
+
+O perigo do Alien só termina quando ele recua, então o erro mais provável é silêncio demais. Nenhum dos dois cobre um Alien perto que ainda não percebeu o jogador.
+
+**Sem ligar os pinos `Alien` e `Vigiar`, o Alien verdadeiro não é observado.**
+
+## Ligar no nível
+
+Na raiz, por proxy quando a entidade estiver em outro composite. No SCI_HOSPITALLOWER, o Alien da M10 é `BackstagePlayerDetection_2`, em `M10_E3`. Outros Aliens do nível precisam ser conferidos.
+
+| De | Para |
+|---|---|
+| `FC.Alien` | `BackstagePlayerDetection_2.npc_reference` |
+| `BackstagePlayerDetection_2.activated` | `FC.Vigiar` |
+| `BackstagePlayerDetection_2.deactivated` | `FC.Alien_Saiu` |
+
+Só depois que a cena `passagem` (PR 5) passar nos testes dela:
+
+| De | Para |
+|---|---|
+| `FC.Cena` | `FA_Passagem.Disparar` |
+| `FC.Cena_Cancelar` | `FA_Passagem.Cancelar` |
+| `FA_Passagem.Terminou` | `FC.Cena_Terminou` |
+
+E então `Weighting_06` = 0,05 e `enable_on_reset` = false em `FA_Zona`, para a cena não disparar sozinha por cima de um contato. Com peso e sem esses links, a trava não reabre.
+
+**Por que o falso Alien não cancela a própria cena:** o vigia do Alien só conhece o verdadeiro. O vigia geral, que contaria o falso, é desligado antes de a cena começar e religado quando ela termina. Durante a cena (até 18 s), humanos e androides não são observados; o Alien verdadeiro continua sendo. Nunca ligar o falso Alien ao pino `Alien`.
+
+**O que se perde:** `Disparar` pula o teste de olhar da `passagem`. A zona precisa ficar onde o jogador já veja o corredor.
 
 ## Montagem
 
@@ -69,6 +102,8 @@ O desenho não depende da resposta: `CheckpointRestoredNotify.restored`, que o j
 3. Definir `sound_event` em `FC_Som_Plausivel` e `FC_Som_Absurdo`. O banco é carregado à parte (ver `PLANO.md`).
 4. **Versão de teste:** `Weighting_03` = 1, os pesos 1, 2, 4 e 5 = 0,0001 (nunca 0, ver Decisões), `allow_same_pin_in_succession` = true, `FC_Espera.Sec` = 5. O `true` é necessário: proibir repetição obrigaria o sorteio a alternar com as outras saídas. Voltar aos valores do `ritmo.json` antes de distribuir.
 5. Usar uma região longe de pontos de salvamento.
+
+No nível já montado, trocar o composite pelo novo mantendo posição, sons e banco. `Weighting_06` pode ficar em 0 por ser a última saída.
 
 `Disparar` e `Cancelar` são pinos do composite, para acionar sem andar até a região.
 
@@ -81,8 +116,10 @@ O desenho não depende da resposta: `CheckpointRestoredNotify.restored`, que o j
 | 3 | Voltar depois da espera | Novo contato | Passou |
 | 4 | Recarregar o checkpoint com o contato ativo | Radar limpo; a região volta em cerca de 20 s | Não testado |
 | 5 | Repetir o 4 com um checkpoint salvo durante o contato | Igual | Não testado |
-| 6 | Ser percebido por um inimigo com o contato ativo | O contato some na hora | Parcial: funciona ligando `FC_Perigo` à mão; falta um inimigo real |
+| 6 | Ser percebido pelo Alien com o contato ativo | O contato some na hora. Anotar qual vigia disparou | Parcial: funciona ligando `FC_Perigo` à mão; falta um Alien real |
 | 7 | Peso 1 na saída 5 e 0,0001 nas outras, duas vezes | O absurdo toca só na primeira | Passou, disparando o sorteio direto |
+| 8 | Cena ligada, `Weighting_06` = 1 e 0,0001 nas outras | O falso Alien cruza sem se cancelar e o ritmo volta | Depende do PR 5 |
+| 9 | Repetir o 8 com o Alien verdadeiro atacando | A cena é cortada | Depende do PR 5 |
 
 No teste 4, conferir também se `FC_Restaurado` dispara. Num salto para o checkpoint `Entry` (`game.jump_checkpoint`) ele não apareceu no registro, mas isso não é o mesmo que morrer e recarregar.
 

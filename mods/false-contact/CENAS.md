@@ -37,7 +37,7 @@ A regra é nunca deixar o falso Alien vivo e sem comando, porque aí ele vira um
 
 ## Cena 1: passagem
 
-O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um lado ao outro e some atrás da parede. Grafo em [`cenas/passagem.json`](cenas/passagem.json) (17 nós, 31 links; nomes de pinos e parâmetros conferidos). É a primeira porque não usa animação e mantém distância.
+O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um lado ao outro e some atrás da parede. Grafo em [`cenas/passagem.json`](cenas/passagem.json) (19 nós, 42 links; nomes de pinos e parâmetros conferidos). É a primeira porque não usa animação e mantém distância.
 
 ### Montagem
 
@@ -60,7 +60,15 @@ O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um
 | 6 | Restaurar checkpoint com ele na tela | Não sobra Alien |
 | 7 | Cena com o Alien verdadeiro por perto | O verdadeiro age normalmente |
 
-**Conflito esperado com o ritmo:** o monitor de perigo do `RITMO.md` usa `CheckAllNPCs`. O falso Alien pode ser contado como ameaça e cancelar a própria cena. Por isso `FA_Passagem` não está ligado ao sorteio; ligar por `Disparar` e `Terminou` depois do teste 7.
+**Conflito esperado com o ritmo:** o monitor de perigo do `RITMO.md` usa `CheckAllNPCs`. O falso Alien pode ser contado como ameaça e cancelar a própria cena. Por isso `FA_Passagem` não está ligado ao sorteio; ligar só depois do teste 7, como descrito no `RITMO.md`.
+
+### Pinos para o ritmo
+
+- `Armar`: espera até 10 s o jogador olhar para o corredor. Se ele olhar, a cena começa; se não, só emite `Terminou`.
+- `Disparar`: começa já, sem conferir o olhar.
+- `Cancelar`: remove o Alien e desarma. `Terminou` chega em até 18 s, mesmo se nada estava acontecendo.
+- `Terminou`: sai no fim de todo `Armar` ou `Disparar` aceito.
+- Ao ligar no ritmo, `FA_Zona` fica com `enable_on_reset` desligado.
 
 ## Próximas cenas
 

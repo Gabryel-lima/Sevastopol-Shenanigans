@@ -20,6 +20,7 @@ class Sim:
         self.saidas = defaultdict(list)
         for l in grafo["links"]: self.saidas[l["from"], l["param"]].append((l["to"], l["to_param"]))
         self.trava, self.timer = {}, {}
+        self.olhando = False
         self.vivo, self.nasceu_antes, self.vida = False, False, 0
 
     def sai(self, ent, pino):
@@ -51,7 +52,7 @@ class Sim:
             assert self.vivo; self.log.append((self.t, "corre")); self.sai(ent, "command_started")
             vida = self.vida
             if self.corrida: self.agenda(3, lambda: self.vivo and self.vida == vida and self.sai(ent, self.corrida))
-        elif T == "TriggerCameraViewCone": self.log.append((self.t, "olhar " + m))
+        elif T == "TriggerCameraViewCone": self.olhando = m == "start"
         else: self.log.append((self.t, ent + "." + m))
 
     def anda(self, dt):
@@ -59,6 +60,9 @@ class Sim:
         while self.fila and self.fila[0][0] <= fim:
             self.t, _, f = heapq.heappop(self.fila); f()
         self.t = fim
+
+    def olha(self):
+        if self.olhando: self.sai("FA_Olhar", "enter")
 
     def conta(self, que): return sum(1 for x in self.log if x[1] == que)
 
@@ -92,6 +96,30 @@ class Passagem(unittest.TestCase):
                 with self.subTest(pino=pino, quando=quando):
                     s = Sim(); s.sai("FA_Olhar", "enter"); s.anda(quando); s.sai(ent, pino)
                     self.assertFalse(s.vivo); s.anda(20); s.sai("FA_Olhar", "enter"); s.anda(1); self.assertTrue(s.vivo)
+
+    def test_disparar_aceito_sempre_termina(self):
+        """O ritmo só volta com Terminou, que deve chegar menos de 20 s depois de Cancelar."""
+        for corrida in ("succeeded", "failed", None):
+            for nasce in (True, False):
+                for avisa in (True, False):
+                    for corte in (None, ("Cancelar", "Cancelar"), ("FA_Restaurado", "restored")):
+                        for quando in (0.05, 1, 7.9, 12):
+                            with self.subTest(corrida=corrida, nasce=nasce, avisa=avisa, corte=corte, quando=quando):
+                                s = Sim(corrida=corrida, nasce=nasce, avisa_sumico=avisa)
+                                s.sai("Disparar", "Disparar"); s.anda(quando)
+                                if corte: s.log.clear(); s.sai(*corte); s.anda(19.9)
+                                else: s.anda(40)
+                                self.assertGreaterEqual(s.conta("Terminou"), 1); self.assertFalse(s.vivo)
+                                s.log.clear(); s.anda(60); self.assertEqual(s.conta("Terminou"), 0)
+
+    def test_armar(self):
+        s = Sim(); s.sai("Armar", "Armar"); s.anda(9); self.assertEqual(s.conta("nasce"), 0)
+        s.olha(); s.anda(30); self.assertEqual((s.conta("nasce"), s.conta("Terminou")), (1, 1))
+        s = Sim(); s.sai("Armar", "Armar"); s.anda(10.1); self.assertEqual(s.conta("Terminou"), 1)
+        s.olha(); s.anda(30); self.assertEqual((s.conta("nasce"), s.conta("Terminou")), (0, 1))
+        for corte in (("Cancelar", "Cancelar"), ("FA_Restaurado", "restored")):
+            s = Sim(); s.sai("Armar", "Armar"); s.anda(5); s.sai(*corte); s.olha(); s.anda(19.9)
+            self.assertEqual((s.conta("nasce"), s.conta("Terminou")), (0, 1))
 
     def test_sem_o_limite_ele_ficaria_solto(self):
         g = copy.deepcopy(PASSAGEM); g["links"] = [l for l in g["links"] if l["from"] != "FA_Limite"]

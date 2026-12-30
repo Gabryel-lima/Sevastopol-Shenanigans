@@ -46,6 +46,10 @@ class Audio(unittest.TestCase):
         self.assertEqual(o.count("Fora das cenas"), 2)
         vazias = o.split("Cenas ainda sem som:")[1].splitlines()[0]; self.assertIn("elevador", vazias); self.assertNotIn("duto", vazias)
         (self.src / "duto/risada.wav").unlink(); self.assertIn("FC_DUTO_RISADA.wav é de um original", self.run_audio())
+    def test_scene_duration_warning(self):
+        shutil.copy(REPO / "mods/false-contact/audio/cenas.json", self.mod / "audio"); self.run_audio()
+        self.tone("falso-ataque/bote/a.wav", d=4); self.tone("falso-ataque/fuga/a.wav", d=4)
+        o = self.run_audio(); self.assertEqual(o.count("Longo:"), 1); self.assertIn("a@0-2.wav", o)
     def test_video(self):
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=d=1:s=64x64", "-f", "lavfi", "-i", "sine=d=1", str(self.src / "v.mp4")], check=True)
         self.run_audio(); self.assertTrue(self.read("FC_V.wav"))

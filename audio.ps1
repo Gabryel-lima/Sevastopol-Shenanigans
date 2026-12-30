@@ -152,10 +152,12 @@ try {
     New-Item -ItemType Directory -Path $inbox, $outbox -Force | Out-Null
     $inbox = (Get-Item -LiteralPath $inbox).FullName
     $scenes = @()
+    $limits = @{}
     $sceneFile = Join-Path $audio 'cenas.json'
     if (Test-Path -LiteralPath $sceneFile) {
         $list = Get-Content -LiteralPath $sceneFile -Raw -Encoding UTF8 | ConvertFrom-Json
         $scenes = @($list | ForEach-Object { $_.pasta })
+        foreach ($item in $list) { if ($item.segundos) { $limits[$item.pasta] = [double]$item.segundos } }
     }
     foreach ($scene in $scenes) { New-Item -ItemType Directory -Path (Join-Path $inbox $scene) -Force | Out-Null }
 
@@ -182,7 +184,9 @@ try {
             $used[$scene] = $true
             Write-Line "$label -> $($plan.Event).wav ($(Format-Number $seconds) s)" 'OK'
             if ($scenes.Count -and $scenes -notcontains $scene) { Write-Line '  Fora das cenas de cenas.json: ninguém vai saber quando tocar este som.' 'WARN' }
-            if ($seconds -gt $LongSeconds) { Write-Line "  Longo para um susto. Para usar um trecho, renomeie: $($file.BaseName -replace '@.*$', '')@0-3$($file.Extension)" 'WARN' }
+            $limit = if ($limits.ContainsKey($scene)) { $limits[$scene] } else { $LongSeconds }
+            # Folga de 0,1 s: um trecho cortado no limite não deve gerar aviso
+            if ($seconds -gt $limit + 0.1) { Write-Line "  Longo: o ideal aqui é até $(Format-Number $limit) s. Para usar um trecho, renomeie: $($file.BaseName -replace '@.*$', '')@0-$(Format-Number $limit)$($file.Extension)" 'WARN' }
         } catch {
             $failed++
             Write-Line "${label}: $($_.Exception.Message)" 'ERROR'

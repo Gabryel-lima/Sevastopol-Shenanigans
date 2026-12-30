@@ -6,7 +6,7 @@
 
 Cada esquete tem uma pasta e, se tiver mais de um momento, uma subpasta por momento: `falso-ataque/bote`, `falso-ataque/fuga`. A lista fica em `cenas.json`; para criar uma cena, acrescente uma linha e rode `audio.cmd`. Vários sons na mesma pasta são alternativas para o mesmo momento. Som fora das cenas da lista é convertido, com aviso.
 
-As cenas do falso Alien ainda são uma proposta: nada garante que o jogo permita cada uma.
+`segundos` é a duração máxima sugerida; acima dela, `audio.cmd` avisa, mas converte. Os valores são estimativas, porque nenhuma cena do falso Alien rodou no jogo ainda.
 
 ## Como o som entra no jogo
 

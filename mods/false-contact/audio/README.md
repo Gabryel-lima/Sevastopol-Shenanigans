@@ -15,6 +15,20 @@ Cada esquete tem uma pasta e, se tiver mais de um momento, uma subpasta por mome
 
 O caminho 1 foi aceito pelo OpenCAGE no PC do Gabryel em 30/12/2026, com `FC_TEST_01` e `FC_TEST_05`. Os sons ainda não foram ouvidos no jogo.
 
+## Eco nas salas
+
+**Regra prática: escolher sons secos, sem eco nem música de fundo gravados.** O eco deve vir do jogo. Eco gravado seria igual em todo lugar e se somaria ao da sala.
+
+Confirmado:
+- O jogo tem reverberação por ambiente. O nível é dividido em espaços, e isso define qual reverberação vale em cada um ([documentação do OpenCAGE](https://opencage.co.uk/docs/save-and-build/), [entrevista com a equipe de som](https://audiotechnology.com/?p=29542)). Há 20 tipos, como `roomverb_vent`, `roomverb_large_room` e `roomverb_corridor`, escolhidos em `reverb_name` do `SoundEnvironmentMarker` (`SoundEnvironmentData.cs`).
+- O `replace_sound` troca só o áudio. A configuração do evento no banco, onde ficam os envios de reverberação, é copiada sem mudança (`WwiseMediaInjector.cs`).
+
+Provável, falta ouvir no jogo:
+- O som trocado recebe o eco da sala, se o evento original recebia. Não verificamos se os eventos `play_computer_android_comms_*` recebem.
+- Não sabemos se vale a sala de onde sai o som ou a do jogador.
+
+Teste: tocar `FC_TEST_05`, que é seco, em uma sala grande e em um duto. Se soar igual, trocar por um evento que receba eco. Gravar o eco no WAV fica como último recurso, um arquivo por cena.
+
 ## Confirmado no código do OpenCAGE (`b8c8ea9`)
 
 - O importador aceita PCM sem compressão ou float, de 8 a 192 kHz e até 8 canais, e recusa WAV comprimido (`WaveFile.cs`).

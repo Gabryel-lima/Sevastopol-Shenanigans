@@ -28,11 +28,11 @@ class Sim:
 
     def chama(self, ent, m):
         T, e = self.tipo[ent], self.est
-        if ent == "Cena":  # FA_Passagem: o Alien some em até 8 s e a cena avisa 10 s depois
-            self.log.append((self.t, "cena", self.perigo())); e["cena"] = True; self.agenda("cena_fim", self.rng.uniform(2, 8))
+        if ent == "Cena":  # FA_Passagem.Armar: até 10 s esperando o olhar, mais até 8 s de Alien
+            self.log.append((self.t, "cena", self.perigo())); e["cena"] = True; self.agenda("cena_fim", self.rng.uniform(2, 18))
             if e["vigia"]: self.sai("FC_Vigia", "Aware")  # pior caso: o falso Alien conta como ameaça
         elif ent == "Cena_Cancelar":
-            if e["cena"]: self.fim_cena()
+            self.fim_cena()  # avisa mesmo sem cena em andamento
         elif ent == "FC_Vigia":
             e["vigia"] = m == "apply_start"
             if not e["vigia"]: self.sai(ent, "stop_applied")
@@ -73,7 +73,7 @@ class Sim:
 
     def sem_cena(self): self.est["cena"] = False; self.est["timers"] = [x for x in self.est["timers"] if x[2] not in ("cena_fim", "cena_aviso")]
 
-    def fim_cena(self): self.sem_cena(); self.agenda("cena_aviso", 10)
+    def fim_cena(self): self.sem_cena(); self.agenda("cena_aviso", self.rng.uniform(10, 18))
 
     def ate(self, t):
         while self.est["timers"] and min(self.est["timers"])[0] <= t:

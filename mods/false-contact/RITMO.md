@@ -85,15 +85,17 @@ Só depois que a cena `passagem` (PR 5) passar nos testes dela:
 
 | De | Para |
 |---|---|
-| `FC.Cena` | `FA_Passagem.Disparar` |
+| `FC.Cena` | `FA_Passagem.Armar` |
 | `FC.Cena_Cancelar` | `FA_Passagem.Cancelar` |
 | `FA_Passagem.Terminou` | `FC.Cena_Terminou` |
 
 E então `Weighting_06` = 0,05 e `enable_on_reset` = false em `FA_Zona`, para a cena não disparar sozinha por cima de um contato. Com peso e sem esses links, a trava não reabre.
 
-**Por que o falso Alien não cancela a própria cena:** o vigia do Alien só conhece o verdadeiro. O vigia geral, que contaria o falso, é desligado antes de a cena começar e religado quando ela termina. Durante a cena (até 18 s), humanos e androides não são observados; o Alien verdadeiro continua sendo. Nunca ligar o falso Alien ao pino `Alien`.
+**Por que o falso Alien não cancela a própria cena:** o vigia do Alien só conhece o verdadeiro. O vigia geral, que contaria o falso, é desligado antes de a cena começar e religado quando ela termina. Durante a cena (cerca de 30 s no máximo), humanos e androides não são observados; o Alien verdadeiro continua sendo. Nunca ligar o falso Alien ao pino `Alien`.
 
-**O que se perde:** `Disparar` pula o teste de olhar da `passagem`. A zona precisa ficar onde o jogador já veja o corredor.
+**`Armar`** espera até 10 s o jogador olhar para o corredor. Se ele não olhar, a cena termina sem criar o Alien.
+
+**Não reduzir `FC_Rearme` abaixo de 20 s.** Depois de um corte, a cena pode levar até 18 s para emitir `Terminou`, mesmo que não houvesse cena. O `FC_Rearme` precisa vir depois para descartar essa espera.
 
 ## Montagem
 

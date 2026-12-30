@@ -1,0 +1,60 @@
+{
+  "path": "FalseContact\\FA_Passagem",
+  "page": "Falso Alien - passagem",
+  "entities": [
+    {"ref": "Disparar", "variable": {"name": "Disparar", "pin": "method"}},
+    {"ref": "Cancelar", "variable": {"name": "Cancelar", "pin": "method"}},
+    {"ref": "Terminou", "variable": {"name": "Terminou", "pin": "target"}},
+    {"ref": "FA_Zona", "function": "PlayerTriggerBox", "name": "FA_Zona", "position": [0, 0, 0], "parameters": {"half_dimensions": [2, 1.5, 2], "enable_on_reset": true}},
+    {"ref": "FA_Olhar", "function": "TriggerCameraViewCone", "name": "FA_Olhar", "parameters": {"use_camera_fov": true, "start_on_reset": false}},
+    {"ref": "FA_Ponto_Olhado", "function": "PositionMarker", "name": "FA_Ponto_Olhado", "position": [0, 1, 10]},
+    {"ref": "FA_Destino", "function": "PositionMarker", "name": "FA_Destino", "position": [6, 0, 10]},
+    {"ref": "FA_Trava", "function": "LogicOnce", "name": "FA_Trava"},
+    {"ref": "FA_Alien", "composite": "Archetypes\\NPCs\\Alien\\Xenomorph_NPC", "name": "FA_Alien", "position": [-6, 0, 10], "rotation": [0, 90, 0], "parameters": {"spawn_on_reset": false}},
+    {"ref": "FA_Aliado", "function": "CHR_SetAlliance", "name": "FA_Aliado", "parameters": {"Alliance": "PLAYER_ALLY"}},
+    {"ref": "FA_Calmo", "function": "NPC_set_behaviour_tree_flags", "name": "FA_Calmo", "parameters": {"BehaviourTreeFlag": "NEVER_AGGRESSIVE", "FlagSetting": true}},
+    {"ref": "FA_SemEmboscada", "function": "NPC_set_behaviour_tree_flags", "name": "FA_SemEmboscada", "parameters": {"BehaviourTreeFlag": "BLOCK_AMBUSH_AND_KILLTRAPS", "FlagSetting": true}},
+    {"ref": "FA_Corre", "function": "CMD_GoTo", "name": "FA_Corre", "parameters": {"move_type": "RUN", "override_all_ai": true, "disallow_traversal": true, "allow_to_use_vents": false, "start_instantly": true, "arrived_radius": 1.0}},
+    {"ref": "FA_Som", "function": "Sound", "name": "FA_Som", "parameters": {"is_static_ambience": false, "start_on": false, "start_on_reset": false, "restore_on_checkpoint": false}},
+    {"ref": "FA_Limite", "function": "TriggerDelay", "name": "FA_Limite", "parameters": {"Sec": 8}},
+    {"ref": "FA_Rearme", "function": "TriggerDelay", "name": "FA_Rearme", "parameters": {"Sec": 10}},
+    {"ref": "FA_Restaurado", "function": "CheckpointRestoredNotify", "name": "FA_Restaurado"}
+  ],
+  "links": [
+    {"from": "FA_Zona", "param": "on_entered", "to": "FA_Olhar", "to_param": "start"},
+    {"from": "FA_Zona", "param": "on_exited", "to": "FA_Olhar", "to_param": "stop"},
+    {"from": "FA_Olhar", "param": "target", "to": "FA_Ponto_Olhado", "to_param": "reference"},
+    {"from": "FA_Olhar", "param": "enter", "to": "FA_Trava", "to_param": "trigger"},
+    {"from": "Disparar", "param": "Disparar", "to": "FA_Trava", "to_param": "trigger"},
+    {"from": "FA_Trava", "param": "on_success", "to": "FA_Limite", "to_param": "trigger"},
+    {"from": "FA_Trava", "param": "on_success", "to": "FA_Alien", "to_param": "spawn_npc"},
+
+    {"from": "FA_Alien", "param": "finished_spawning", "to": "FA_Aliado", "to_param": "set"},
+    {"from": "FA_Alien", "param": "finished_spawning", "to": "FA_Calmo", "to_param": "trigger"},
+    {"from": "FA_Alien", "param": "finished_spawning", "to": "FA_SemEmboscada", "to_param": "trigger"},
+    {"from": "FA_Alien", "param": "finished_spawning", "to": "FA_Corre", "to_param": "apply_start"},
+    {"from": "FA_Alien", "param": "finished respawning", "to": "FA_Aliado", "to_param": "set"},
+    {"from": "FA_Alien", "param": "finished respawning", "to": "FA_Calmo", "to_param": "trigger"},
+    {"from": "FA_Alien", "param": "finished respawning", "to": "FA_SemEmboscada", "to_param": "trigger"},
+    {"from": "FA_Alien", "param": "finished respawning", "to": "FA_Corre", "to_param": "apply_start"},
+
+    {"from": "FA_Corre", "param": "Waypoint", "to": "FA_Destino", "to_param": "reference"},
+    {"from": "FA_Corre", "param": "command_started", "to": "FA_Som", "to_param": "start"},
+    {"from": "FA_Som", "param": "object_position", "to": "FA_Alien", "to_param": "npc_reference"},
+
+    {"from": "FA_Corre", "param": "succeeded", "to": "FA_Alien", "to_param": "despawn_npc"},
+    {"from": "FA_Corre", "param": "failed", "to": "FA_Alien", "to_param": "despawn_npc"},
+    {"from": "FA_Limite", "param": "delayed_trigger", "to": "FA_Alien", "to_param": "despawn_npc"},
+    {"from": "FA_Limite", "param": "delayed_trigger", "to": "FA_Rearme", "to_param": "trigger"},
+    {"from": "Cancelar", "param": "Cancelar", "to": "FA_Alien", "to_param": "despawn_npc"},
+    {"from": "Cancelar", "param": "Cancelar", "to": "FA_Som", "to_param": "stop"},
+    {"from": "FA_Restaurado", "param": "restored", "to": "FA_Alien", "to_param": "despawn_npc"},
+    {"from": "FA_Restaurado", "param": "restored", "to": "FA_Som", "to_param": "stop"},
+    {"from": "FA_Restaurado", "param": "restored", "to": "FA_Rearme", "to_param": "trigger"},
+
+    {"from": "FA_Alien", "param": "despawned", "to": "FA_Limite", "to_param": "abort"},
+    {"from": "FA_Alien", "param": "despawned", "to": "FA_Rearme", "to_param": "trigger"},
+    {"from": "FA_Rearme", "param": "delayed_trigger", "to": "FA_Trava", "to_param": "reset"},
+    {"from": "FA_Rearme", "param": "delayed_trigger", "to": "Terminou", "to_param": "Terminou"}
+  ]
+}

@@ -40,7 +40,7 @@ $ConfigFile = Join-Path $Root 'config.local.json'
 $LogDir = Join-Path $Root 'logs'
 $LogFile = Join-Path $LogDir 'mod.log'
 if (-not $BackupRoot) {
-    $BackupRoot = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'AlienIsolationMods\backups'
+    $BackupRoot = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'AlienIsolationMods\backups'
 }
 
 function Write-Log {
@@ -105,27 +105,91 @@ function Get-SteamLibraries {
     return @($libraries | Select-Object -Unique)
 }
 
-function Find-Game {
-    $candidates = @()
-    $manifests = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'Epic\EpicGamesLauncher\Data\Manifests'
-    foreach ($file in @(Get-ChildItem -Path $manifests -Filter '*.item' -ErrorAction SilentlyContinue)) {
-        try { $manifest = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
-        if ("$($manifest.DisplayName) $($manifest.InstallLocation)" -match 'Alien.{0,3}Isolation') { $candidates += $manifest.InstallLocation }
+function Get-GameDrives {
+    # Só discos locais e prontos: rede e CD deixariam a busca lenta
+    return @([IO.DriveInfo]::GetDrives() | Where-Object { $_.IsReady -and ($_.DriveType -eq 'Fixed' -or $_.DriveType -eq 'Removable') } | ForEach-Object { $_.RootDirectory.FullName })
+}
+
+function Get-RegisteredPaths {
+    # O que as lojas e o Windows registraram: aponta a pasta exata sem varrer o disco
+    $programData = [Environment]::GetFolderPath('CommonApplicationData')
+    foreach ($file in @(Get-ChildItem -Path (Join-Path $programData 'Epic\EpicGamesLauncher\Data\Manifests') -Filter '*.item' -ErrorAction SilentlyContinue)) {
+        try { (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).InstallLocation } catch { continue }
     }
-    $launcher = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
+    $launcher = Join-Path $programData 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
     if (Test-Path -LiteralPath $launcher) {
-        try { $installed = (Get-Content -LiteralPath $launcher -Raw -Encoding UTF8 | ConvertFrom-Json).InstallationList } catch { $installed = @() }
-        foreach ($entry in @($installed)) { if ($entry) { $candidates += $entry.InstallLocation } }
+        try { (Get-Content -LiteralPath $launcher -Raw -Encoding UTF8 | ConvertFrom-Json).InstallationList | ForEach-Object { $_.InstallLocation } } catch { }
     }
-    foreach ($library in Get-SteamLibraries) { $candidates += (Join-Path $library 'steamapps\common\Alien Isolation') }
-    # Pastas comuns de jogos em todos os discos, só um nível abaixo (AI.exe + DATA\ENV confirmam)
-    foreach ($drive in @(Get-PSDrive -PSProvider FileSystem)) {
-        foreach ($folder in '', 'Epic Games', 'Program Files\Epic Games', 'Program Files (x86)\Epic Games', 'Games', 'Jogos', 'GOG Games') {
-            $base = Join-Path $drive.Root $folder
-            $candidates += @(Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'Alien' } | ForEach-Object { $_.FullName })
+    foreach ($key in 'HKLM:\SOFTWARE\WOW6432Node\GOG.com\Games\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*') {
+        foreach ($entry in @(Get-ItemProperty -Path $key -ErrorAction SilentlyContinue)) {
+            foreach ($name in 'path', 'InstallLocation') { if ($entry.PSObject.Properties[$name]) { $entry.$name } }
         }
     }
-    return @($candidates | ForEach-Object { Resolve-AlienPath $_ } | Where-Object { $_ } | Select-Object -Unique)
+    # O atalho da Epic guarda o caminho do AI.exe no ícone
+    foreach ($base in 'DesktopDirectory', 'CommonDesktopDirectory', 'Programs', 'CommonPrograms') {
+        $folder = [Environment]::GetFolderPath($base)
+        if (-not $folder) { continue }
+        foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter '*Alien*.url' -Recurse -ErrorAction SilentlyContinue)) {
+            foreach ($line in @(Get-Content -LiteralPath $file.FullName)) { if ($line -match '^IconFile=(.+)$') { $Matches[1] } }
+        }
+    }
+}
+
+function Get-StoreFolders {
+    # Pastas típicas de cada loja, em todos os discos e na pasta do usuário
+    param([string[]]$Drives)
+    foreach ($library in Get-SteamLibraries) { Join-Path $library 'steamapps\common' }
+    $names = '', 'Epic Games', 'Program Files\Epic Games', 'Program Files (x86)\Epic Games', 'SteamLibrary\steamapps\common', 'Steam\steamapps\common',
+        'Program Files (x86)\Steam\steamapps\common', 'GOG Games', 'GOG Galaxy\Games', 'Program Files (x86)\GOG Galaxy\Games', 'XboxGames', 'Games', 'Jogos'
+    foreach ($root in @($Drives) + @([Environment]::GetFolderPath('UserProfile'))) {
+        foreach ($name in $names) { if ($name) { Join-Path $root $name } else { $root } }
+    }
+}
+
+function Search-Drive {
+    # Último recurso: procura AI.exe nível por nível, até MaxDepth pastas abaixo da raiz
+    param([string]$Root, [int]$MaxDepth = 6)
+    $skip = 'Windows', '$Recycle.Bin', 'System Volume Information', 'ProgramData', 'AppData', 'node_modules', '.git', 'WinSxS'
+    $current = @($Root)
+    for ($depth = 0; $depth -le $MaxDepth -and $current.Count; $depth++) {
+        $next = New-Object System.Collections.Generic.List[string]
+        foreach ($dir in $current) {
+            # Resolve-AlienPath confirma: só conta se houver DATA\ENV ao lado do AI.exe
+            if ([IO.File]::Exists([IO.Path]::Combine($dir, 'AI.exe'))) { $game = Resolve-AlienPath $dir; if ($game) { $game; continue } }
+            if ($depth -eq $MaxDepth) { continue }
+            try { $children = ([IO.DirectoryInfo]$dir).GetDirectories() } catch { continue }
+            foreach ($child in $children) {
+                # Junções e links levariam a pastas repetidas ou a ciclos
+                if ($skip -contains $child.Name -or ($child.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+                $next.Add($child.FullName)
+            }
+        }
+        $current = $next.ToArray()
+    }
+}
+
+function Select-Games {
+    param([object[]]$Paths)
+    return @($Paths | ForEach-Object { Resolve-AlienPath $_ } | Where-Object { $_ } | Select-Object -Unique)
+}
+
+function Find-Game {
+    # Do mais rápido ao mais lento; para na primeira etapa que encontrar o jogo
+    $drives = Get-GameDrives
+    Write-Log "Procurando o jogo. Discos: $($drives -join ' ')" 'STEP'
+    $found = @(Select-Games @(Get-RegisteredPaths))
+    if ($found.Count) { Write-Log 'Encontrado pelos registros das lojas.' 'OK'; return $found }
+    $candidates = @(foreach ($base in @(Get-StoreFolders $drives | Select-Object -Unique)) {
+        foreach ($dir in @(Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'Alien' })) {
+            $dir.FullName
+            Join-Path $dir.FullName 'Content'   # Xbox guarda o jogo nesta subpasta
+        }
+    })
+    $found = @(Select-Games $candidates)
+    if ($found.Count) { Write-Log 'Encontrado nas pastas das lojas.' 'OK'; return $found }
+    Write-Log 'Não está nos lugares comuns. Varrendo os discos, pode demorar alguns minutos...' 'STEP'
+    return @(foreach ($drive in $drives) { Search-Drive $drive }) | Select-Object -Unique
 }
 
 function Get-Game {

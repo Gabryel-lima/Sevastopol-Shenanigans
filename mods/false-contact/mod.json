@@ -2,5 +2,5 @@
   "name": "False Contact",
   "author": "Gabryel-lima",
   "description": "Contatos falsos no Motion Tracker e sons posicionais.",
-  "levels": []
+  "levels": ["PRODUCTION/SCI_HOSPITALLOWER"]
 }

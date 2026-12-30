@@ -4,8 +4,8 @@ Mods de *Alien: Isolation* (cópia da Epic, Windows) com o OpenCAGE. Responder e
 Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automação no `README.md`.
 
 ## Estado
-- Fase 0 (ambiente): `setup.cmd` ainda não foi executado no Windows real.
-- Próximo: fase 1, descobrir o que `MotionTrackerPing` faz de verdade.
+- Fase 0 (ambiente): feita em 30/12/2026 no PC do Gabryel (Epic, reconhecida como `EPIC_GAMES_STORE`).
+- Contato falso montado e gravado em `PRODUCTION/SCI_HOSPITALLOWER`, ainda não visto no jogo. Detalhes e próximo passo: `mods/false-contact/MONTAGEM.md`.
 
 ## Regras
 - Não alterar arquivos do jogo sem backup e sem o usuário saber. Não apagar backups. Não patchear o `AI.exe` por conta própria.

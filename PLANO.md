@@ -108,7 +108,7 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 |---|---|
 | `mod setup` | Acha o jogo, faz o primeiro backup e registra o jogo no OpenCAGE (`OpenCAGE Settings.json`, com cópia `.bak`) |
 | `mod status` | Mostra jogo, loja, OpenCAGE, saves e backups. Não altera o jogo. |
-| `mod backup [-Level X]` | Copia `AI.exe`, saves e, se pedido, um nível para `%LOCALAPPDATA%\AlienIsolationMods\backups` |
+| `mod backup [-Level X]` | Copia `AI.exe`, saves e, se pedido, um nível para `%USERPROFILE%\AlienIsolationMods\backups` |
 | `mod restore -Item Exe\|Saves\|Level` | Devolve do backup, guardando antes o estado atual |
 | `mod export -Version X.Y.Z` | Gera o `.omp` a partir do que foi salvo no editor |
 | `mod install` | Instala o pacote mais novo no lugar do anterior |
@@ -121,4 +121,8 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 
 **IDs.** O OpenCAGE dá um ID novo a cada exportação. O `install` reconhece a versão anterior por nome e autor, aplica a nova e só então remove a velha. Por isso, não mudar `name`/`author` do `mod.json` depois da primeira versão.
 
-**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. Ainda não executado em Windows, nem no PowerShell 5.1, nem com o OpenCAGE real. O caminho dos saves na Epic é uma suposição que o `mod status` confirma.
+**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. No Windows 11, com PowerShell 5.1, jogo da Epic e OpenCAGE reais, rodaram `setup` e `backup` (com e sem nível); os outros comandos, não. O caminho dos saves na Epic continua sem confirmação: o PC ainda não tinha saves.
+
+**Busca do jogo.** Em três etapas, parando na primeira que acha: registros das lojas e do Windows, pastas típicas de cada loja em todos os discos e na pasta do usuário, e varredura por `AI.exe` até 6 pastas de profundidade. Só vale se houver `DATA\ENV` ao lado. No PC do Gabryel cada etapa achou o jogo sozinha, a varredura do disco C em 1,5 s. As pastas da GOG e da Xbox não foram testadas com o jogo.
+
+**Pasta dos backups.** Fica em `%USERPROFILE%`, não em `%LOCALAPPDATA%`: o que o app do Claude grava ali vai para uma pasta só dele, apagada junto com o app.

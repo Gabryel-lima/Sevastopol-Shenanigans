@@ -69,10 +69,10 @@ Testes adiados pelo Gabryel em 30/12/2026. O jogo voltou a poder gravar saves; l
 
 1. Entregar o Motion Tracker (ver "Para testar") e conferir o disparo pelo olhar: de costas nada, virando para a porta dispara, e repete depois da espera.
 2. Confirmar o som e o eco de ouvido, com o Gabryel jogando.
-3. Teste 0 do `CENAS.md` (PR 5): `spawn_npc` e `despawn_npc` em `SCENE_ALIEN`, com modo deus.
+3. Teste 0 do [`CENAS.md`](CENAS.md): `spawn_npc` e `despawn_npc` em `SCENE_ALIEN`, com modo deus.
 4. Testes 4, 5 e 6 do `RITMO.md`. No 4, anotar se `FC_Restaurado` dispara ao morrer e recarregar.
 5. Trocar pelos áudios escolhidos e voltar aos pesos e à espera do `ritmo.json`.
-6. Só depois, o `ritmo.json` novo do PR 3 (commit 42c60c4), mantendo posição, sons, banco e `FC_Olhar`.
+6. Só depois, o `ritmo.json` atual (31 nós, 66 links), que ainda não rodou no jogo. O nível tem a versão anterior, de 21 nós. Manter posição, sons, banco e `FC_Olhar`, que não está no JSON.
 
 Para voltar o nível ao original: backup `20261230-163258-652-manual`.
 

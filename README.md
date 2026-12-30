@@ -2,7 +2,18 @@
 
 Mods de *Alien: Isolation* (PC) feitos com o [OpenCAGE](https://opencage.co.uk).
 
-O primeiro é o **False Contact**: contatos falsos no Motion Tracker e sons posicionais. Ainda em planejamento, sem versão jogável. O plano está em [PLANO.md](PLANO.md).
+O primeiro é o **False Contact**: contatos falsos no Motion Tracker e sons posicionais. Em construção, sem versão para instalar. O plano está em [PLANO.md](PLANO.md).
+
+## Estado em 30/12/2026
+
+| Parte | No jogo |
+|---|---|
+| Contato falso no radar ([montagem](mods/false-contact/MONTAGEM.md), [ritmo](mods/false-contact/RITMO.md)) | Aparece e some; a trava e a espera funcionam |
+| Disparo pelo olhar do jogador | Gravado no nível, **não testado** |
+| Sons e eco das salas ([áudio](mods/false-contact/audio/README.md)) | O registro mostra o som tocando; **ninguém ouviu ainda** |
+| Morrer ou recarregar com o contato ativo | **Não testado** |
+| Parar quando o Alien percebe o jogador | **Não testado** |
+| Falso Alien visível ([cenas](mods/false-contact/CENAS.md)) | **Não testado**; só desenhado e simulado |
 
 ## Uso
 
@@ -18,6 +29,14 @@ O `setup.cmd` (também funciona com dois cliques) acha o jogo, faz o primeiro ba
 
 `.\mod.cmd help` lista os outros comandos: `status`, `backup`, `restore`, `export`, `install`, `update` e `uninstall`.
 
-No Windows, só `setup` e `backup` foram testados com o jogo real; o resto, com jogo e OpenCAGE simulados. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`).
+No Windows, só `setup` e `backup` foram testados com o jogo real; o resto, com jogo e OpenCAGE simulados. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`). O ritmo e as cenas têm simulações próprias: `python3 tests/test_ritmo.py` e `python3 tests/test_cenas.py`.
+
+### Sons
+
+1. Dê dois cliques em `audio.cmd`. Ele cria uma pasta por cena em `mods\false-contact\audio\originais`.
+2. Coloque cada som (mp3, ogg, m4a, wav ou vídeo) na pasta da cena dele e rode de novo. Se faltar o `ffmpeg`, ele oferece a instalação pelo winget.
+3. Os WAVs saem em `audio\prontos`, nas mesmas pastas: `falso-ataque\fuga\risada.mp3` vira `falso-ataque\fuga\FC_FALSO_ATAQUE_FUGA_RISADA.wav`.
+
+Para usar só um trecho, ponha os segundos no nome: `risada@1.5-3.2.mp3`. Os sons escolhidos ficam fora do Git. Os provisórios, em `audio\provisorios`, foram gerados por síntese para este projeto. Testes: `python3 tests/test_audio.py` (com `pwsh` e `ffmpeg`).
 
 Este repositório não contém arquivos do jogo. Projeto de fã, sem vínculo com a SEGA, a Creative Assembly ou a 20th Century Studios.

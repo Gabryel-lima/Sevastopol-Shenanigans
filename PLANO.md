@@ -12,7 +12,7 @@ O que já foi testado no jogo está em `mods/false-contact/MONTAGEM.md`. "CONFIR
 | "Nunca aplicar patch no executável" | **INCOMPATÍVEL com a ferramenta** | O Launch Game altera o `AI.exe`. A regra viável é: nenhum patch *nosso*, e cópia limpa do `AI.exe` guardada fora do jogo. |
 | Backup Manager basta como backup | **REFUTADO** | Cobre só a pasta do nível em `DATA/ENV`, e por padrão grava em `DATA/MODTOOLS/BACKUPS`, dentro do próprio jogo. Não cobre `AI.exe`, sons globais, configs nem saves. |
 | `MotionTrackerPing` tem `FakePosition`, `start_ping`, `stop_ping` | **CONFIRMADO** | Documentação e tabela de entidades. É *tudo* que se sabe: nada descreve o comportamento. |
-| O ping falso aparece no radar como contato comum | **DESCONHECIDO** | Principal risco do projeto. |
+| O ping falso aparece no radar como contato comum | **CONFIRMADO no jogo** | O jogo original já usa `MotionTrackerPing` assim, por exemplo na M10 e na M25 (ver `mods/false-contact/RITMO.md`). O ponto foi visto no radar em 30/12/2026. |
 | `PlayerTriggerBox`, `LogicOnce`, `LogicDelay`, `TriggerSwitch` | **CONFIRMADO** | Existem com os pinos citados. Há opções melhores, ver seção 3. |
 | `VariableString` *pode* alimentar o `SoundLoadBank` | **Impreciso** | É *necessário* ligar. Segundo o código do editor, o jogo não lê o nome digitado direto em `sound_bank`. |
 | Soundbank próprio, sem Wwise, herdando áudio 3D | **CONFIRMADO** | Com restrição: o banco pertence a **um nível**. Usar em 10 níveis exige criá-lo 10 vezes. |
@@ -44,19 +44,19 @@ posição do ping: MotionTrackerPing.FakePosition
 
 - `LogicOnce` já impede repetição. Cooldown (fase posterior): um segundo `TriggerDelay` ligado a `LogicOnce.reset`.
 - Pinos aceitam atraso próprio (F1 sobre o pino), o que pode dispensar entidades de atraso.
-- Pesos aleatórios: usar **`TriggerWeightedRandom`** (10 saídas, `Weighting_01..10`, `allow_same_pin_in_succession`), não `TriggerSwitch.Random`, que não tem pesos. Atende quase toda a seção 6 do brief: pesos num só lugar, sem repetição imediata, e uma saída vazia faz o "nada acontece".
+- Pesos aleatórios: usar **`TriggerWeightedRandom`** (10 saídas, `Weighting_01..10`, `allow_same_pin_in_succession`), não `TriggerSwitch.Random`, que não tem pesos. Atende quase toda a seção 6 do brief: pesos num só lugar e sem repetição imediata. O "nada acontece" precisa de link para a espera, senão a trava não reabre. Desenho completo em `mods/false-contact/RITMO.md`.
 
 ## 4. Matriz de viabilidade
 
 | Recurso | Evidência | Risco | Próximo teste |
 |---|---|---|---|
 | OpenCAGE + Epic | Documentação e código | Baixo | Registrar a instalação |
-| Ping falso | Só a assinatura da entidade | **Alto** | Disparar `start_ping` via Live Link |
+| Ping falso | Visto no radar do jogo | Médio | Morrer e recarregar com o contato ativo |
 | Soundbank próprio | Passo a passo oficial | Baixo | Um WAV mono curto |
 | Áudio 3D | Herdado do som de referência | Baixo/Médio | Ouvir de 3 distâncias e 2 lados |
 | Gatilho e repetição | Entidades documentadas | Baixo | Entrar, sair e reentrar |
 | Pesos aleatórios | `TriggerWeightedRandom` | Baixo | Só após a V0.1 |
-| Aparição visual | Não investigada | Alto | Adiada |
+| Aparição visual | O jogo já cria Aliens de cena; desenho em `mods/false-contact/CENAS.md` | Médio: não matar é hipótese | Cena `passagem` |
 | Doppler dinâmico | Nenhuma | Alto | Adiado |
 
 ## 5. Fases
@@ -87,7 +87,7 @@ sevastopol-shenanigans/
 ├── tests/              testes da automação
 └── mods/false-contact/
     ├── mod.json        nome, autor e níveis que entram no pacote
-    ├── audio/          WAVs próprios + origem e licença
+    ├── audio/          originais/ e prontos/ (fora do Git), provisorios/ (gerados por nós)
     └── releases/       false-contact-X.Y.Z.omp
 ```
 

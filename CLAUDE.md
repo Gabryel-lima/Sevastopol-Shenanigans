@@ -1,0 +1,21 @@
+# Sevastopol-Shenanigans
+
+Mods de *Alien: Isolation* (cópia da Epic, Windows) com o OpenCAGE. Responder em português.
+Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automação no `README.md`.
+
+## Estado
+- Fase 0 (ambiente): `setup.cmd` ainda não foi executado no Windows real.
+- Próximo: fase 1, descobrir o que `MotionTrackerPing` faz de verdade.
+
+## Regras
+- Não alterar arquivos do jogo sem backup e sem o usuário saber. Não apagar backups. Não patchear o `AI.exe` por conta própria.
+- Não inventar entidades, pinos ou caminhos: conferir na documentação (opencage.co.uk/docs) ou no código do OpenCAGE/CathodeLib. Separar o que foi confirmado do que é suposição.
+- Não abrir nem salvar níveis no OpenCAGE com o jogo usando os mesmos arquivos.
+- O repositório é público: nada de arquivos do jogo nem áudio de terceiros sem licença, inclusive dentro de `.omp`.
+- Pedir ao usuário uma ação manual por vez.
+- Git: uma única branch por sessão e um único PR para a `main`.
+
+## Técnica
+- `mod.ps1` precisa rodar no Windows PowerShell 5.1: UTF-8 com BOM, sem `??`, `&&` ou operador ternário.
+- Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`; usam jogo e OpenCAGE falsos).
+- Com o OpenCAGE instalado: `claude mcp add opencage -- "<pasta do OpenCAGE>\OpenCAGE.MCP.exe"`.

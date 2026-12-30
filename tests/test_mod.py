@@ -93,6 +93,16 @@ class ModTests(unittest.TestCase):
     def test_uninstall_only_mod(self):
         self.first(); self.omp("0.1.0"); self.run_mod("install"); self.run_mod("uninstall")
         self.assertEqual(self.state()["mods"], []); self.assertEqual([l["enabled"] for l in self.state()["log"] if l["action"] == "apply"][-1], [])
+    def test_setup_registers_game(self):
+        f = self.cage / "OpenCAGE Settings.json"; f.write_text(json.dumps({"Tema": 1, "Lista": ["a"], "GameDirectories": ["/velho"]}))
+        a = ("setup", "-GamePath", str(self.game), "-OpenCagePath", str(self.cage))
+        self.run_mod(*a); j = json.loads(f.read_text())
+        self.assertEqual(j, {"Tema": 1, "Lista": ["a"], "GameDirectories": [str(self.game), "/velho"]})
+        before = f.read_bytes(); self.run_mod(*a); self.assertEqual(f.read_bytes(), before)
+        self.assertEqual(len(list(self.bk.iterdir())), 1)
+    def test_setup_without_settings_file(self):
+        self.run_mod("setup", "-GamePath", str(self.game), "-OpenCagePath", str(self.cage))
+        self.assertEqual(json.loads((self.cage / "OpenCAGE Settings.json").read_text()), {"GameDirectories": [str(self.game)]})
     def test_failed_apply_keeps_old(self):
         self.first(); self.omp("0.1.0"); self.run_mod("install"); self.omp("0.2.0"); self.set(fail_apply=True)
         self.run_mod("install", ok=False)
@@ -122,11 +132,12 @@ class ModTests(unittest.TestCase):
         self.run_mod("export", "-Version", "0.1.0"); self.assertEqual(self.state()["log"][-1]["levels"], ["PRODUCTION/HUB"])
         self.run_mod("export", "-Version", "0.1.0", ok=False); self.run_mod("install")
     def test_update_pulls_then_installs(self):
-        self.first(); self.omp("0.1.0")
+        self.first()
         g = lambda *a, d=self.repo: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a], cwd=d, check=True, capture_output=True)
         g("init", "-b", "main"); (self.repo / ".gitignore").write_text("config.local.json\nlogs/\n"); g("add", "."); g("commit", "-m", "a")
         g("clone", "--bare", str(self.repo), str(self.t / "r.git")); g("remote", "add", "origin", str(self.t / "r.git")); g("fetch"); g("branch", "-u", "origin/main")
-        g("clone", str(self.t / "r.git"), str(self.t / "c2")); r2 = self.t / "c2/mods/false-contact/releases/false-contact-0.2.0.omp"
+        self.assertIn("Ainda não há pacote", self.run_mod("update"))
+        g("clone", str(self.t / "r.git"), str(self.t / "c2")); self.rel.mkdir(exist_ok=True); (self.t / "c2/mods/false-contact/releases").mkdir(parents=True, exist_ok=True); r2 = self.t / "c2/mods/false-contact/releases/false-contact-0.2.0.omp"
         r2.write_text(json.dumps({"id": "novo", "name": "False Contact", "author": "Gabryel-lima", "version": "0.2.0"}))
         g("add", ".", d=self.t / "c2"); g("commit", "-m", "b", d=self.t / "c2"); g("push", d=self.t / "c2")
         self.run_mod("update"); self.assertEqual([m["id"] for m in self.state()["mods"]], ["novo"])

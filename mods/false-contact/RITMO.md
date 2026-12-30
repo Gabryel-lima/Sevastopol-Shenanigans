@@ -1,0 +1,85 @@
+# Ritmo dos contatos falsos
+
+Desenho pronto para montar no editor. O grafo está em [`ritmo.json`](ritmo.json), no formato que a ferramenta `create_composite` do `OpenCAGE.MCP.exe` recebe.
+
+**O que está confirmado:** os 21 nós, 46 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo.
+**O que é suposição:** como o jogo os executa. Nada foi testado no jogo. A simulação (`python3 tests/test_ritmo.py`) prova que a lógica é coerente, não que o motor a siga.
+
+## O jogo já faz isso
+
+Os flowgraphs originais embutidos no OpenCAGE (`b8c8ea9`) mostram 9 entidades `MotionTrackerPing` com o nome padrão, mais algumas renomeadas. Os exemplos úteis:
+
+| Onde | Como |
+|---|---|
+| `M10_E3` (SCI_HOSPITALLOWER) | Caixa `[M10]FAKE MT PING`: `on_entered` → `start_ping`, `on_exited` → `stop_ping`. `FakePosition` → `PositionMarker.reference`. O mais simples para copiar. |
+| `Archetypes\Script\UI\FakeAlienPing` | Sorteia uma posição em volta do jogador, dura um tempo aleatório e pode repetir. Usado na M25 (ENG_ALIEN_NEST). |
+| `M07_Pt1`, `M21_Pt01` | O fim do ping é contado a partir de `started_ping`. |
+| `VendMachine_Drink` | `PlayerTriggerBox` → `LogicOnce` → `TriggerWeightedRandom`: o mesmo esqueleto usado aqui. |
+
+Isso torna improvável que o ping falso não funcione. A aparência no radar ainda precisa ser vista.
+
+## Fluxo
+
+```
+Zona ─► Portão (há perigo?) ─não─► Trava ─► Sorteio
+Sorteio 1, 2 ─► nada ───────────────────────────────► Espera 90 s ─► reabre a Trava
+Sorteio 3    ─► ping ───────────► Duração 6 s ─► fim ─► Espera
+Sorteio 4    ─► ping + som plausível ─► idem
+Sorteio 5    ─► ping, som absurdo 2,5 s depois ─► idem   (uma vez; depois vale como "nada")
+
+Limpeza (checkpoint restaurado, perigo ou Cancelar):
+  desliga a Zona, aborta os tempos, para ping e sons ─► 20 s ─► religa a Zona e reabre a Trava
+```
+
+## Decisões
+
+- **"Nada" precisa de link.** A trava só reabre no fim da espera. Uma saída com peso e sem link deixaria a trava fechada para sempre.
+- **"Nada" ocupa duas saídas.** Com `allow_same_pin_in_succession` desligado, uma única saída de "nada" nunca sairia duas vezes seguidas, e o jogador aprenderia que depois do silêncio sempre vem algo.
+- **Peso não é frequência.** Proibir repetição achata os pesos. Pela simulação:
+
+| Resultado | Peso | Frequência |
+|---|---|---|
+| Nada (1 e 2) | 50% | 48% (34% logo após outro "nada") |
+| Só ping (3) | 25% | 24% |
+| Ping + som plausível (4) | 17% | 18% |
+| Ping + absurdo (5) | 8% | 10% dos sorteios, mas só o primeiro toca |
+
+- **Espera fixa, sem sorteio.** O jogador não vê o relógio: o disparo também depende de ele entrar na região.
+- **Sons com `start_on` e `restore_on_checkpoint` desligados.** Os dois vêm ligados por padrão. O segundo indica que um som pode voltar a tocar ao recarregar.
+
+Pesos, 6 s, 90 s e 20 s são pontos de partida, não valores medidos. Ajustar jogando.
+
+## Morrer com o ping ativo
+
+**Não dá para saber pelo código se o contato fica preso.** O jogo guarda e devolve o estado dos scripts (`LogicSwitch.on_restored_true`, `Sound.restore_on_checkpoint`), mas nada diz se `MotionTrackerPing` e `TriggerDelay` entram nisso. O caso ruim é o ping voltar sem o tempo que o encerraria.
+
+O desenho não depende da resposta: `CheckpointRestoredNotify.restored`, que o jogo usa em 13 composites, aciona a Limpeza. A simulação cobre os quatro casos (tempos e ping, cada um restaurado ou não), e sem essa ligação o ping de fato fica preso nela. No jogo, a M10 não tem essa proteção, o que sugere, sem provar, que o problema seja raro.
+
+## Não esconder um ataque real
+
+`NPC_Highest_Awareness_Monitor` com `CheckAllNPCs` marca perigo quando algum inimigo suspeita, procura ou percebe o jogador. Com perigo nada começa, e o que estiver ativo é cortado.
+**É a parte menos certa.** Não confirmei se o Alien entra nesse monitor, e se ele falhar os eventos continuam acontecendo. Também não cobre um Alien perto que ainda não percebeu o jogador. Testar antes de distribuir.
+
+## Montagem
+
+1. Criar com `create_composite`, passando `ritmo.json`, mais `place_in: "root"` e a posição da região. Salvar e recarregar o nível: um composite novo não entra pelo Live Link.
+2. Mover `FC_Contato` para um lugar plausível, a 8–18 m, que o jogador não veja (o alcance padrão em `SetMotionTrackerRange` é 20). Ajustar `half_dimensions` de `FC_Zona`.
+3. Definir `sound_event` em `FC_Som_Plausivel` e `FC_Som_Absurdo`. O banco é carregado à parte (ver `PLANO.md`).
+4. **Versão de teste:** `Weighting_03` = 1, os outros 0, `allow_same_pin_in_succession` = true, `FC_Espera.Sec` = 5. O `true` é necessário: com uma só saída possível, proibir repetição não deixa opção.
+5. Usar uma região longe de pontos de salvamento.
+
+`Disparar` e `Cancelar` são pinos do composite, para acionar sem andar até a região.
+
+## Testes no jogo, em ordem
+
+| # | Fazer | Esperado |
+|---|---|---|
+| 1 | Entrar na região | Um contato, que some em cerca de 6 s |
+| 2 | Sair e voltar durante o contato e na espera | Nada de novo |
+| 3 | Voltar depois da espera | Novo contato |
+| 4 | Recarregar o checkpoint com o contato ativo | Radar limpo; a região volta em cerca de 20 s |
+| 5 | Repetir o 4 com um checkpoint salvo durante o contato | Igual |
+| 6 | Ser percebido por um inimigo com o contato ativo | O contato some na hora |
+| 7 | Peso 1 só na saída 5, duas vezes | O absurdo toca só na primeira |
+
+Se o 4 falhar, religar a Limpeza com 1 s de atraso no pino `trigger`: `restored` pode disparar antes de o estado voltar.

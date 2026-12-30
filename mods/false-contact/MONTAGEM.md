@@ -9,6 +9,10 @@ Estado em 30/12/2026, no PC do Gabryel (OpenCAGE 1.0.0.0, jogo da Epic). O níve
 - Contato em `[60.9, 0.5, -24.1]`: 12 m à frente da zona, com piso embaixo e parede no meio (conferido com `raycast`).
 - Valores de teste: saída 4 (ping e som plausível) com peso 1, saídas 1, 2, 3 e 5 com 0,0001, espera de 5 s. Antes de distribuir, voltar aos valores do `ritmo.json`.
 
+## Disparo pelo olhar (gravado, ainda não testado no jogo)
+
+`FC_Zona.on_entered` não aciona mais o Portão direto. Agora liga `FC_Olhar` (`TriggerCameraViewCone`, alvo em `FC_Contato`, elipse 0,6 x 1,0, sem considerar paredes), e `FC_Olhar.enter` aciona o Portão. Sair da zona ou desligá-la para `FC_Olhar`. O jogo original usa o mesmo desenho, por exemplo na M04. Os testes abaixo foram feitos antes, com o disparo só pela zona. Backup dessa versão: `20261230-170636-119-manual`.
+
 ## Sons
 
 `FC_Banco` carrega `M11_pt1_SCI_AndroidLab_Lower`, um banco do jogo com eventos 3D que este nível não usa. O áudio é trocado só neste nível (`replace_sound` com `level_only`, em `WORLD/LEVEL_SOUND_OVERRIDE.PCK`), sem criar soundbank e sem mexer nos sons gerais.

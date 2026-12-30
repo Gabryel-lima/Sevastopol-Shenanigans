@@ -24,7 +24,7 @@ A automação foi testada só com jogo e OpenCAGE simulados, ainda não no Windo
 
 1. Coloque os sons em `mods\false-contact\audio\originais` (mp3, ogg, m4a, wav ou vídeo).
 2. Dê dois cliques em `audio.cmd`. Se faltar o `ffmpeg`, ele oferece a instalação pelo winget.
-3. Os WAVs saem em `audio\prontos`: `Risada do Zé.mp3` vira `FC_RISADA_DO_ZE.wav`, e o nome do arquivo é o nome do evento no OpenCAGE.
+3. Os WAVs saem em `audio\prontos`: `Risada do Zé.mp3` vira `FC_RISADA_DO_ZE.wav`.
 
 Para usar só um trecho, ponha os segundos no nome: `risada@1.5-3.2.mp3`. Os sons escolhidos ficam fora do Git. Os provisórios, em `audio\provisorios`, foram gerados por síntese para este projeto. Testes: `python3 tests/test_audio.py` (com `pwsh` e `ffmpeg`).
 

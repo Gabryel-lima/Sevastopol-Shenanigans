@@ -122,11 +122,3 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 **IDs.** O OpenCAGE dá um ID novo a cada exportação. O `install` reconhece a versão anterior por nome e autor, aplica a nova e só então remove a velha. Por isso, não mudar `name`/`author` do `mod.json` depois da primeira versão.
 
 **Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. Ainda não executado em Windows, nem no PowerShell 5.1, nem com o OpenCAGE real. O caminho dos saves na Epic é uma suposição que o `mod status` confirma.
-
-**Áudio (`audio.cmd`).** Converte o que estiver em `audio/originais` para WAV mono, 48 kHz, PCM de 16 bits. Confirmado no código do OpenCAGE (`b8c8ea9`):
-- O importador aceita PCM sem compressão ou float, de 8 a 192 kHz e até 8 canais, e recusa WAV comprimido (`WaveFile.cs`). Ele mesmo ajusta canais e taxa aos do som de referência (`LevelSoundBankDialog.cs`).
-- O nome do evento só pode ter letras sem acento, números e `_`, e não pode repetir um nome do jogo. O prefixo `FC_` reduz esse risco.
-- O alcance e o volume 3D vêm do som de referência ("Sounds like"), não do WAV.
-- Nenhuma ferramenta do MCP cria um soundbank a partir de WAVs. É preciso usar a janela New Soundbank; `place_sound` serve para depois. Trocar um som existente (`replace_sound`) é possível pelo MCP.
-
-Testado em Linux com PowerShell 7 e ffmpeg reais; ainda não no Windows nem no PowerShell 5.1.

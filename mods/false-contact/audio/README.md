@@ -2,6 +2,12 @@
 
 `audio.cmd` converte o que estiver em `originais/` para WAV mono, 48 kHz, PCM de 16 bits, em `prontos/`. As duas pastas ficam fora do Git.
 
+## Cenas
+
+Cada esquete tem uma pasta e, se tiver mais de um momento, uma subpasta por momento: `falso-ataque/bote`, `falso-ataque/fuga`. A lista fica em `cenas.json`; para criar uma cena, acrescente uma linha e rode `audio.cmd`. Vários sons na mesma pasta são alternativas para o mesmo momento. Som fora das cenas da lista é convertido, com aviso.
+
+As cenas do falso Alien ainda são uma proposta: nada garante que o jogo permita cada uma.
+
 ## Como o som entra no jogo
 
 1. **Trocar um evento existente (usado hoje).** `replace_sound` do MCP, com `level_only`, põe o WAV no lugar de um evento 3D do jogo que o nível não usa, só naquele nível. É automatizável. O nome do evento continua sendo o do jogo.

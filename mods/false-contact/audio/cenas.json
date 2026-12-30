@@ -1,0 +1,9 @@
+[
+  { "pasta": "radar/plausivel", "quando": "Contato falso no radar: som que poderia ser do Alien de verdade" },
+  { "pasta": "radar/absurdo", "quando": "Contato falso no radar: a piada" },
+  { "pasta": "falso-ataque/bote", "quando": "O falso Alien pula no jogador como se fosse matar" },
+  { "pasta": "falso-ataque/fuga", "quando": "Depois do falso ataque, ele sai correndo" },
+  { "pasta": "passagem", "quando": "Passa correndo na frente do jogador, de uma sala para outra" },
+  { "pasta": "elevador", "quando": "Pega o elevador e desce, sem motivo" },
+  { "pasta": "duto", "quando": "Parado dentro do duto, sem aparecer no radar, esperando o jogador" }
+]

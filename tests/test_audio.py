@@ -27,7 +27,7 @@ class Audio(unittest.TestCase):
             return array.array("h", w.readframes(w.getnframes()))
 
     def test_empty_folder_creates_and_explains(self):
-        shutil.rmtree(self.mod / "audio"); self.assertIn("Coloque os sons", self.run_audio()); self.assertTrue(self.src.is_dir())
+        shutil.rmtree(self.mod / "audio"); self.assertIn("Coloque cada som", self.run_audio()); self.assertTrue(self.src.is_dir())
     def test_formats_and_names(self):
         for n in ("Risada do Zé (1).mp3", "fc_grito.ogg", "é[x] & 100%.flac"): self.tone(n)
         before = {f.name: f.read_bytes() for f in self.src.iterdir()}
@@ -35,6 +35,17 @@ class Audio(unittest.TestCase):
         self.assertEqual({f.name for f in self.out.iterdir()}, {"FC_RISADA_DO_ZE_1.wav", "FC_GRITO.wav", "FC_E_X_100.wav"})
         for f in self.out.iterdir(): self.read(f.name)
         self.assertEqual(before, {f.name: f.read_bytes() for f in self.src.iterdir()})
+    def test_scenes(self):
+        shutil.copy(REPO / "mods/false-contact/audio/cenas.json", self.mod / "audio")
+        self.run_audio(); self.assertTrue((self.src / "falso-ataque/fuga").is_dir()); self.assertTrue((self.src / "duto").is_dir())
+        (self.src / "Outra Cena").mkdir()
+        for n in ("falso-ataque/fuga/risada.wav", "duto/risada.wav", "Outra Cena/a.wav", "solto.wav"): self.tone(n)
+        o = self.run_audio()
+        self.assertEqual({f.relative_to(self.out).as_posix() for f in self.out.rglob("*.wav")}, {
+            "falso-ataque/fuga/FC_FALSO_ATAQUE_FUGA_RISADA.wav", "duto/FC_DUTO_RISADA.wav", "Outra Cena/FC_OUTRA_CENA_A.wav", "FC_SOLTO.wav"})
+        self.assertEqual(o.count("Fora das cenas"), 2)
+        vazias = o.split("Cenas ainda sem som:")[1].splitlines()[0]; self.assertIn("elevador", vazias); self.assertNotIn("duto", vazias)
+        (self.src / "duto/risada.wav").unlink(); self.assertIn("FC_DUTO_RISADA.wav é de um original", self.run_audio())
     def test_video(self):
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=d=1:s=64x64", "-f", "lavfi", "-i", "sine=d=1", str(self.src / "v.mp4")], check=True)
         self.run_audio(); self.assertTrue(self.read("FC_V.wav"))

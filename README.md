@@ -22,9 +22,9 @@ A automação foi testada só com jogo e OpenCAGE simulados, ainda não no Windo
 
 ### Sons
 
-1. Coloque os sons em `mods\false-contact\audio\originais` (mp3, ogg, m4a, wav ou vídeo).
-2. Dê dois cliques em `audio.cmd`. Se faltar o `ffmpeg`, ele oferece a instalação pelo winget.
-3. Os WAVs saem em `audio\prontos`: `Risada do Zé.mp3` vira `FC_RISADA_DO_ZE.wav`.
+1. Dê dois cliques em `audio.cmd`. Ele cria uma pasta por cena em `mods\false-contact\audio\originais`.
+2. Coloque cada som (mp3, ogg, m4a, wav ou vídeo) na pasta da cena dele e rode de novo. Se faltar o `ffmpeg`, ele oferece a instalação pelo winget.
+3. Os WAVs saem em `audio\prontos`, nas mesmas pastas: `falso-ataque\fuga\risada.mp3` vira `falso-ataque\fuga\FC_FALSO_ATAQUE_FUGA_RISADA.wav`.
 
 Para usar só um trecho, ponha os segundos no nome: `risada@1.5-3.2.mp3`. Os sons escolhidos ficam fora do Git. Os provisórios, em `audio\provisorios`, foram gerados por síntese para este projeto. Testes: `python3 tests/test_audio.py` (com `pwsh` e `ffmpeg`).
 

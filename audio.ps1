@@ -3,12 +3,15 @@
     Converte os sons escolhidos em WAVs prontos para o OpenCAGE.
 
 .DESCRIPTION
-    1. Coloque os sons em mods\<mod>\audio\originais (mp3, ogg, m4a, wav ou um vídeo).
-    2. Rode audio.cmd (ou dê dois cliques nele).
-    3. Os WAVs saem em mods\<mod>\audio\prontos, com o nome do evento de som.
+    1. Rode audio.cmd (ou dê dois cliques): ele cria uma pasta por cena em mods\<mod>\audio\originais.
+    2. Coloque cada som (mp3, ogg, m4a, wav ou um vídeo) na pasta da cena dele e rode de novo.
+    3. Os WAVs saem em mods\<mod>\audio\prontos, nas mesmas pastas e com a cena no nome:
+           originais\falso-ataque\fuga\risada.mp3 -> prontos\falso-ataque\fuga\FC_FALSO_ATAQUE_FUGA_RISADA.wav
+
+    As cenas ficam em mods\<mod>\audio\cenas.json.
 
     Para usar só um trecho, escreva os segundos no nome do arquivo:
-        risada@1.5-3.2.mp3   usa de 1,5 s até 3,2 s e vira FC_RISADA.wav
+        risada@1.5-3.2.mp3   usa de 1,5 s até 3,2 s
 
     Os originais nunca são alterados. As duas pastas ficam fora do Git.
 
@@ -85,17 +88,19 @@ function ConvertTo-Number { param([string]$Text) return [double]::Parse(($Text -
 function Format-Number { param([double]$Value) return $Value.ToString('0.###', $Invariant) }
 
 function Get-Plan {
-    # Nome do arquivo -> nome do evento e trecho. O OpenCAGE só aceita letras sem acento, números e _
-    param([IO.FileInfo]$File)
+    # Cena e nome do arquivo -> nome do WAV e trecho. Num soundbank, o OpenCAGE só aceita letras sem acento, números e _
+    param([IO.FileInfo]$File, [string]$Scene)
     $name = $File.BaseName
     $start = $null; $end = $null
     if ($name -match '^(.*)@(\d+(?:[.,]\d+)?)-(\d+(?:[.,]\d+)?)$') {
         $name = $Matches[1]; $start = ConvertTo-Number $Matches[2]; $end = ConvertTo-Number $Matches[3]
         if ($end -le $start) { throw 'o fim do trecho precisa vir depois do começo.' }
     } elseif ($name.Contains('@')) { throw 'trecho não entendido. Use nome@inicio-fim, por exemplo risada@1.5-3.2.mp3' }
+    if (-not ($name -match '[\p{L}\p{N}]')) { throw 'o nome precisa ter letras ou números.' }
+    if ($Scene) { $name = "$Scene $name" }
     $plain = $name.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', ''
     $eventName = ($plain -replace '[^A-Za-z0-9]+', '_').Trim('_').ToUpperInvariant()
-    if (-not $eventName) { throw 'o nome precisa ter letras ou números.' }
+    if (-not $eventName) { throw 'o nome precisa ter letras sem acento ou números.' }
     if (-not $eventName.StartsWith($Prefix)) { $eventName = $Prefix + $eventName }
     return [PSCustomObject]@{ Event = $eventName; Start = $start; End = $end }
 }
@@ -145,32 +150,49 @@ try {
     $inbox = Join-Path $audio 'originais'
     $outbox = Join-Path $audio 'prontos'
     New-Item -ItemType Directory -Path $inbox, $outbox -Force | Out-Null
+    $inbox = (Get-Item -LiteralPath $inbox).FullName
+    $scenes = @()
+    $sceneFile = Join-Path $audio 'cenas.json'
+    if (Test-Path -LiteralPath $sceneFile) {
+        $list = Get-Content -LiteralPath $sceneFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        $scenes = @($list | ForEach-Object { $_.pasta })
+    }
+    foreach ($scene in $scenes) { New-Item -ItemType Directory -Path (Join-Path $inbox $scene) -Force | Out-Null }
 
-    $files = @(Get-ChildItem -LiteralPath $inbox -File | Sort-Object Name)
+    $files = @(Get-ChildItem -LiteralPath $inbox -File -Recurse | Sort-Object FullName)
     if ($files.Count -eq 0) {
-        Write-Line "Coloque os sons em $inbox e rode de novo." 'WARN'
+        Write-Line "Coloque cada som na pasta da cena dele, em $inbox, e rode de novo." 'WARN'
         if ($OnWindows) { Invoke-Item -LiteralPath $inbox }
         exit 0
     }
     $script:Ffmpeg = Get-Ffmpeg
     $made = @{}
+    $used = @{}
     foreach ($file in $files) {
-        if ($Extensions -notcontains $file.Extension) { Write-Line "$($file.Name): ignorado, não é um formato de áudio ou vídeo conhecido." 'WARN'; continue }
+        $scene = $file.DirectoryName.Substring($inbox.Length).Trim('\', '/') -replace '\\', '/'
+        $label = if ($scene) { "$scene/$($file.Name)" } else { $file.Name }
+        if ($Extensions -notcontains $file.Extension) { Write-Line "${label}: ignorado, não é um formato de áudio ou vídeo conhecido." 'WARN'; continue }
         try {
-            $plan = Get-Plan $file
+            $plan = Get-Plan $file $scene
             if ($made.ContainsKey($plan.Event)) { throw "daria o mesmo nome ($($plan.Event)) que '$($made[$plan.Event])'. Renomeie um dos dois." }
-            $made[$plan.Event] = $file.Name
-            $seconds = Convert-Sound $file $plan (Join-Path $outbox "$($plan.Event).wav")
-            Write-Line "$($file.Name) -> $($plan.Event).wav ($(Format-Number $seconds) s)" 'OK'
+            $made[$plan.Event] = $label
+            $folder = if ($scene) { Join-Path $outbox $scene } else { $outbox }
+            New-Item -ItemType Directory -Path $folder -Force | Out-Null
+            $seconds = Convert-Sound $file $plan (Join-Path $folder "$($plan.Event).wav")
+            $used[$scene] = $true
+            Write-Line "$label -> $($plan.Event).wav ($(Format-Number $seconds) s)" 'OK'
+            if ($scenes.Count -and $scenes -notcontains $scene) { Write-Line '  Fora das cenas de cenas.json: ninguém vai saber quando tocar este som.' 'WARN' }
             if ($seconds -gt $LongSeconds) { Write-Line "  Longo para um susto. Para usar um trecho, renomeie: $($file.BaseName -replace '@.*$', '')@0-3$($file.Extension)" 'WARN' }
         } catch {
             $failed++
-            Write-Line "$($file.Name): $($_.Exception.Message)" 'ERROR'
+            Write-Line "${label}: $($_.Exception.Message)" 'ERROR'
         }
     }
-    foreach ($old in @(Get-ChildItem -LiteralPath $outbox -Filter '*.wav' -File)) {
+    foreach ($old in @(Get-ChildItem -LiteralPath $outbox -Filter '*.wav' -File -Recurse)) {
         if (-not $made.ContainsKey($old.BaseName)) { Write-Line "$($old.Name) é de um original que não está mais na pasta. Apague se não usar." 'WARN' }
     }
+    $empty = @($scenes | Where-Object { -not $used.ContainsKey($_) })
+    if ($empty.Count) { Write-Line "Cenas ainda sem som: $($empty -join ', ')" }
     Write-Line "WAVs em: $outbox" 'STEP'
 } catch {
     Write-Line $_.Exception.Message 'ERROR'

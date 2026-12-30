@@ -127,8 +127,9 @@ class ModTests(unittest.TestCase):
         self.run_mod("restore", "-Item", "Saves"); self.assertEqual((self.saves / "s1.sav").read_text(), "save1")
     def test_level_traversal(self): self.first(); self.run_mod("backup", "-Level", "../..", ok=False); self.assertFalse(self.bk.exists())
     def test_export(self):
-        self.first(); self.run_mod("export", "-Version", "0.1.0", ok=False)
-        f = self.repo / "mods/false-contact/mod.json"; j = json.loads(f.read_text()); j["levels"] = ["PRODUCTION/HUB"]; f.write_text(json.dumps(j))
+        f = self.repo / "mods/false-contact/mod.json"; j = json.loads(f.read_text())
+        j["levels"] = []; f.write_text(json.dumps(j)); self.first(); self.run_mod("export", "-Version", "0.1.0", ok=False)
+        j["levels"] = ["PRODUCTION/HUB"]; f.write_text(json.dumps(j))
         self.run_mod("export", "-Version", "0.1.0"); self.assertEqual(self.state()["log"][-1]["levels"], ["PRODUCTION/HUB"])
         self.run_mod("export", "-Version", "0.1.0", ok=False); self.run_mod("install")
     def test_update_pulls_then_installs(self):

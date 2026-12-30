@@ -4,8 +4,8 @@ Mods de *Alien: Isolation* (cópia da Epic, Windows) com o OpenCAGE. Responder e
 Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automação no `README.md`.
 
 ## Estado
-- Fase 0 (ambiente): `setup.cmd` ainda não foi executado no Windows real.
-- Próximo: fase 1, descobrir o que `MotionTrackerPing` faz de verdade.
+- Fase 0 (ambiente): feita em 30/12/2026 no PC do Gabryel (Epic, reconhecida como `EPIC_GAMES_STORE`).
+- Contato falso montado e gravado em `PRODUCTION/SCI_HOSPITALLOWER`, visto no radar do jogo; som ainda não confirmado de ouvido. Detalhes e próximo passo: `mods/false-contact/MONTAGEM.md`.
 
 ## Regras
 - Não alterar arquivos do jogo sem backup e sem o usuário saber. Não apagar backups. Não patchear o `AI.exe` por conta própria.
@@ -18,5 +18,5 @@ Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automaç�
 
 ## Técnica
 - `mod.ps1` precisa rodar no Windows PowerShell 5.1: UTF-8 com BOM, sem `??`, `&&` ou operador ternário.
-- Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`; usam jogo e OpenCAGE falsos).
+- Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`; usam jogo e OpenCAGE falsos), `test_audio.py` (`pwsh` e `ffmpeg`), `test_ritmo.py` e `test_cenas.py` (simulações).
 - Com o OpenCAGE instalado: `claude mcp add opencage -- "<pasta do OpenCAGE>\OpenCAGE.MCP.exe"`.

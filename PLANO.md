@@ -1,7 +1,7 @@
 # False Contact: revisão técnica e plano (v0.2)
 
 Base: documentação oficial (opencage.co.uk/docs) e código público de `MattFiler/OpenCAGE` (commit `b8c8ea9`, 29/10/2026) e `OpenCAGE/CathodeLib` (`69ef3a8`, 24/10/2026), lidos em 30/12/2026.
-Nada foi testado no jogo. "CONFIRMADO" abaixo significa "consta na documentação ou no código", não "funciona na sua máquina".
+O que já foi testado no jogo está em `mods/false-contact/MONTAGEM.md`. "CONFIRMADO" abaixo significa "consta na documentação ou no código", não "funciona na sua máquina".
 
 ## 1. Auditoria das afirmações do brief
 
@@ -51,7 +51,7 @@ posição do ping: MotionTrackerPing.FakePosition
 | Recurso | Evidência | Risco | Próximo teste |
 |---|---|---|---|
 | OpenCAGE + Epic | Documentação e código | Baixo | Registrar a instalação |
-| Ping falso | Só a assinatura da entidade | **Alto** | Disparar `start_ping` via Live Link |
+| Ping falso | Visto no radar do jogo | Médio | Morrer e recarregar com o contato ativo |
 | Soundbank próprio | Passo a passo oficial | Baixo | Um WAV mono curto |
 | Áudio 3D | Herdado do som de referência | Baixo/Médio | Ouvir de 3 distâncias e 2 lados |
 | Gatilho e repetição | Entidades documentadas | Baixo | Entrar, sair e reentrar |
@@ -108,7 +108,7 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 |---|---|
 | `mod setup` | Acha o jogo, faz o primeiro backup e registra o jogo no OpenCAGE (`OpenCAGE Settings.json`, com cópia `.bak`) |
 | `mod status` | Mostra jogo, loja, OpenCAGE, saves e backups. Não altera o jogo. |
-| `mod backup [-Level X]` | Copia `AI.exe`, saves e, se pedido, um nível para `%LOCALAPPDATA%\AlienIsolationMods\backups` |
+| `mod backup [-Level X]` | Copia `AI.exe`, saves e, se pedido, um nível para `%USERPROFILE%\AlienIsolationMods\backups` |
 | `mod restore -Item Exe\|Saves\|Level` | Devolve do backup, guardando antes o estado atual |
 | `mod export -Version X.Y.Z` | Gera o `.omp` a partir do que foi salvo no editor |
 | `mod install` | Instala o pacote mais novo no lugar do anterior |
@@ -121,4 +121,8 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 
 **IDs.** O OpenCAGE dá um ID novo a cada exportação. O `install` reconhece a versão anterior por nome e autor, aplica a nova e só então remove a velha. Por isso, não mudar `name`/`author` do `mod.json` depois da primeira versão.
 
-**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. Ainda não executado em Windows, nem no PowerShell 5.1, nem com o OpenCAGE real. O caminho dos saves na Epic é uma suposição que o `mod status` confirma.
+**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. No Windows 11, com PowerShell 5.1, jogo da Epic e OpenCAGE reais, rodaram `setup` e `backup` (com e sem nível); os outros comandos, não. O caminho dos saves na Epic foi confirmado: o jogo criou `%LOCALAPPDATA%\The Creative Assembly\Alien Isolation` na primeira abertura.
+
+**Busca do jogo.** Em três etapas, parando na primeira que acha: registros das lojas e do Windows, pastas típicas de cada loja em todos os discos e na pasta do usuário, e varredura por `AI.exe` até 6 pastas de profundidade. Só vale se houver `DATA\ENV` ao lado. No PC do Gabryel cada etapa achou o jogo sozinha, a varredura do disco C em 1,5 s. As pastas da GOG e da Xbox não foram testadas com o jogo.
+
+**Pasta dos backups.** Fica em `%USERPROFILE%`, não em `%LOCALAPPDATA%`: o que o app do Claude grava ali vai para uma pasta só dele, apagada junto com o app.

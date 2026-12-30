@@ -18,6 +18,6 @@ O `setup.cmd` (também funciona com dois cliques) acha o jogo, faz o primeiro ba
 
 `.\mod.cmd help` lista os outros comandos: `status`, `backup`, `restore`, `export`, `install`, `update` e `uninstall`.
 
-A automação foi testada só com jogo e OpenCAGE simulados, ainda não no Windows. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`).
+A automação foi testada só com jogo e OpenCAGE simulados, ainda não no Windows. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`). O ritmo dos eventos tem uma simulação própria: `python3 tests/test_ritmo.py`.
 
 Este repositório não contém arquivos do jogo. Projeto de fã, sem vínculo com a SEGA, a Creative Assembly ou a 20th Century Studios.

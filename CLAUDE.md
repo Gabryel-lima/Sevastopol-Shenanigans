@@ -14,6 +14,7 @@ Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automaç�
 - O repositório é público: nada de arquivos do jogo nem áudio de terceiros sem licença, inclusive dentro de `.omp`.
 - Pedir ao usuário uma ação manual por vez.
 - Git: uma única branch por sessão e um único PR para a `main`.
+- Merge na `main` sem pedir, depois de revisar o diff e passar os testes (autorizado pelo Gabryel em 30/12/2026). Não fazer merge com teste falhando, arquivo do jogo ou áudio sem licença. A documentação precisa dizer o que não foi testado no jogo.
 
 ## Técnica
 - `mod.ps1` precisa rodar no Windows PowerShell 5.1: UTF-8 com BOM, sem `??`, `&&` ou operador ternário.

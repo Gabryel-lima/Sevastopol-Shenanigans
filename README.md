@@ -29,13 +29,15 @@ O `setup.cmd` (também funciona com dois cliques) acha o jogo, faz o primeiro ba
 
 `.\mod.cmd help` lista os outros comandos: `status`, `backup`, `restore`, `export`, `install`, `update` e `uninstall`.
 
-No Windows, só `setup` e `backup` foram testados com o jogo real; o resto, com jogo e OpenCAGE simulados. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`). O ritmo e as cenas têm simulações próprias: `python3 tests/test_ritmo.py` e `python3 tests/test_cenas.py`.
+No Windows, só `setup` e `backup` foram testados com o jogo real; o resto, com jogo e OpenCAGE simulados. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`). O ritmo e as cenas têm simulações próprias: `test_ritmo.py`, `test_cenas.py` e `test_conjunto.py`, na mesma pasta. `test_pinos.py` confere os nomes de nós e pinos com um clone do CathodeLib (instruções no arquivo).
 
 ### Sons
 
 1. Dê dois cliques em `audio.cmd`. Ele cria uma pasta por cena em `mods\false-contact\audio\originais`.
 2. Coloque cada som (mp3, ogg, m4a, wav ou vídeo) na pasta da cena dele e rode de novo. Se faltar o `ffmpeg`, ele oferece a instalação pelo winget.
 3. Os WAVs saem em `audio\prontos`, nas mesmas pastas: `falso-ataque\fuga\risada.mp3` vira `falso-ataque\fuga\FC_FALSO_ATAQUE_FUGA_RISADA.wav`.
+
+Entra no jogo um som por cena. Para guardar outros na mesma pasta, comece o nome com `_`.
 
 Para usar só um trecho, ponha os segundos no nome: `risada@1.5-3.2.mp3`. Os sons escolhidos ficam fora do Git. Os provisórios, em `audio\provisorios`, foram gerados por síntese para este projeto. Testes: `python3 tests/test_audio.py` (com `pwsh` e `ffmpeg`).
 

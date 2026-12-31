@@ -19,7 +19,7 @@ class Sim:
         self.par = {e["ref"]: e.get("parameters", {}) for e in grafo["entities"]}
         self.saidas = defaultdict(list)
         for l in grafo["links"]: self.saidas[l["from"], l["param"]].append((l["to"], l["to_param"]))
-        self.est = {"trava": {}, "zona": True, "bool": {}, "vigia": True, "cena": False, "ultimo": None, "timers": [], "ping": False, "sons": []}
+        self.est = {"trava": {}, "zona": True, "olhar": False, "bool": {}, "vigia": True, "cena": False, "ultimo": None, "timers": [], "ping": False, "sons": []}
         self.log = []
 
     def sai(self, ent, pino):
@@ -63,6 +63,7 @@ class Sim:
         elif T == "Sound":
             if m == "start": self.log.append((self.t, ent, self.perigo()))
         elif T == "PlayerTriggerBox": e["zona"] = m == "enable"
+        elif T == "TriggerCameraViewCone": e["olhar"] = m == "start"
         elif T == "VariableBool":
             e["bool"][ent] = m == "set_true"; self.sai(ent, "set_to_true" if e["bool"][ent] else "set_to_false")
         else: raise AssertionError(f"{ent}.{m} não modelado")
@@ -83,8 +84,12 @@ class Sim:
             else: self.sai(x[2], "delayed_trigger")
         self.t = t
 
-    def entra(self):
+    def entra(self, olha=True):
         if self.est["zona"]: self.sai("FC_Zona", "on_entered")
+        if olha: self.olha()
+
+    def olha(self):
+        if self.est["olhar"]: self.sai("FC_Olhar", "enter")
 
     def recarrega(self, salvo, modo):
         """O que o checkpoint devolve é desconhecido, então testa os quatro casos."""
@@ -111,7 +116,9 @@ def fuzz(semente, rearme, modo, grafo=GRAFO):
     for _ in range(60):
         s.ate(s.t + r.choice([.1, 1, 3, 5, 15, 40, 100]))
         a = r.random()
-        if a < .55: s.entra()
+        if a < .45: s.entra()
+        elif a < .50: s.entra(olha=False)
+        elif a < .55: s.olha()
         elif a < .63:
             if s.est["vigia"]: s.sai("FC_Vigia", r.choice(["Suspicious", "Aware", "Unaware"]))
         elif a < .70: s.sai("FC_Vigia_Alien", r.choice(["Attack_set", "Search_set", "Backstage_set"]))
@@ -164,6 +171,14 @@ class Ritmo(unittest.TestCase):
         """Confere que a simulação enxerga o defeito que a limpeza corrige."""
         g = sem(GRAFO, "FC_Restaurado")
         self.assertTrue(any(fuzz(i, "reinicia", ("sem_timers", "ping_orfao"), g).est["ping"] for i in range(400)))
+
+    def test_so_dispara_na_zona_e_olhando(self):
+        sorteou = lambda s: any(x[1] == "sorteio" for x in s.log)
+        s = Sim(3); s.olha(); self.assertFalse(sorteou(s), "olhou de fora da zona")
+        s.entra(olha=False); self.assertFalse(sorteou(s), "entrou de costas")
+        s.sai("FC_Zona", "on_exited"); s.olha(); self.assertFalse(sorteou(s), "olhou depois de sair")
+        s.entra(olha=False); s.sai("Cancelar", "Cancelar"); s.olha(); self.assertFalse(sorteou(s), "a limpeza não desligou o olhar")
+        s.ate(30); s.entra(); self.assertTrue(sorteou(s))
 
     def test_reentrar_na_espera_nao_dispara(self):
         s = Sim(3); s.entra(); n = len(s.log)

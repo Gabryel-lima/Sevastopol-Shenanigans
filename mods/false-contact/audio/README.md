@@ -4,9 +4,24 @@
 
 ## Cenas
 
-Cada esquete tem uma pasta e, se tiver mais de um momento, uma subpasta por momento: `falso-ataque/bote`, `falso-ataque/fuga`. A lista fica em `cenas.json`; para criar uma cena, acrescente uma linha e rode `audio.cmd`. Vários sons na mesma pasta são alternativas para o mesmo momento. Som fora das cenas da lista é convertido, com aviso.
+Cada esquete tem uma pasta e, se tiver mais de um momento, uma subpasta por momento: `falso-ataque/bote`, `falso-ataque/fuga`. A lista fica em `cenas.json`; para criar uma cena, acrescente uma linha e rode `audio.cmd`. Som fora das cenas da lista é convertido, com aviso.
 
 `segundos` é a duração máxima sugerida; acima dela, `audio.cmd` avisa, mas converte. Os valores são estimativas, porque nenhuma cena do falso Alien rodou no jogo ainda.
+
+**Um som por cena.** Nada é sorteado: cada pasta corresponde a um som no jogo. Para guardar outros candidatos na mesma pasta, comece o nome com `_` (`_risada2.mp3`). Com dois sem `_`, `audio.cmd` converte os dois, avisa e deixa a cena fora de `trocas.json`.
+
+Em `cenas.json`, `grafo` e `entidade` dizem quem toca o som, e `evento`, qual som do jogo ele substitui:
+
+| Pasta | Quem toca | Situação |
+|---|---|---|
+| `radar/plausivel` | `FC_Som_Plausivel` | No nível, com som provisório; ninguém ouviu |
+| `radar/absurdo` | `FC_Som_Absurdo` | No nível, com som provisório; ninguém ouviu |
+| `passagem` | `FA_Som` | Grafo pronto, fora do jogo |
+| `falso-ataque/bote`, `falso-ataque/fuga`, `elevador`, `duto` | Ninguém ainda | Só a pasta: falta o grafo e reservar o evento |
+
+Faltam eventos: das quatro pastas sem grafo, só duas cabem nos eventos livres do [`MONTAGEM.md`](../MONTAGEM.md). Achar mais dois no PC, com o OpenCAGE, ou criar um soundbank.
+
+`prontos/trocas.json` traz, por cena, os argumentos do `replace_sound`.
 
 ## Como o som entra no jogo
 

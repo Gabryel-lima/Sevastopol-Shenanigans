@@ -18,5 +18,5 @@ Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automaç�
 
 ## Técnica
 - `mod.ps1` precisa rodar no Windows PowerShell 5.1: UTF-8 com BOM, sem `??`, `&&` ou operador ternário.
-- Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`; usam jogo e OpenCAGE falsos), `test_audio.py` (`pwsh` e `ffmpeg`), `test_ritmo.py` e `test_cenas.py` (simulações).
+- Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`; usam jogo e OpenCAGE falsos), `test_audio.py` (`pwsh` e `ffmpeg`), `test_ritmo.py`, `test_cenas.py` e `test_conjunto.py` (simulações), `test_pinos.py` (nomes de pinos; exige `CATHODELIB=<clone do CathodeLib>`).
 - Com o OpenCAGE instalado: `claude mcp add opencage -- "<pasta do OpenCAGE>\OpenCAGE.MCP.exe"`.

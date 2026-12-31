@@ -1,0 +1,14 @@
+{
+  "label": "Liga a cena passagem ao sorteio",
+  "steps": [
+    {"tool": "set_parameters", "arguments": {"changes": [
+      {"composite": "FalseContact\\FC_Contato_Falso", "entity": "FC_Sorteio", "parameters": {"Weighting_06": 0.05}},
+      {"composite": "FalseContact\\FA_Passagem", "entity": "FA_Zona", "parameters": {"enable_on_reset": false}}
+    ]}},
+    {"tool": "add_links", "arguments": {"composite": "root", "links": [
+      {"from": "FC_Contato_Falso", "param": "Cena", "to": "FA_Passagem", "to_param": "Armar"},
+      {"from": "FC_Contato_Falso", "param": "Cena_Cancelar", "to": "FA_Passagem", "to_param": "Cancelar"},
+      {"from": "FA_Passagem", "param": "Terminou", "to": "FC_Contato_Falso", "to_param": "Cena_Terminou"}
+    ]}}
+  ]
+}

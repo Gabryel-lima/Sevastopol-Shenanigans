@@ -10,6 +10,9 @@
 
     As cenas ficam em mods\<mod>\audio\cenas.json.
 
+    Entra no jogo um som por cena. Para guardar outros na mesma pasta, comece o nome com _ (_risada2.mp3).
+    prontos\trocas.json lista qual WAV substitui qual som do jogo.
+
     Para usar só um trecho, escreva os segundos no nome do arquivo:
         risada@1.5-3.2.mp3   usa de 1,5 s até 3,2 s
 
@@ -153,16 +156,18 @@ try {
     $inbox = (Get-Item -LiteralPath $inbox).FullName
     $scenes = @()
     $limits = @{}
+    $targets = @{}
     $sceneFile = Join-Path $audio 'cenas.json'
     if (Test-Path -LiteralPath $sceneFile) {
         $list = Get-Content -LiteralPath $sceneFile -Raw -Encoding UTF8 | ConvertFrom-Json
         $scenes = @($list | ForEach-Object { $_.pasta })
-        foreach ($item in $list) { if ($item.segundos) { $limits[$item.pasta] = [double]$item.segundos } }
+        foreach ($item in $list) { if ($item.segundos) { $limits[$item.pasta] = [double]$item.segundos }; if ($item.evento) { $targets[$item.pasta] = $item } }
     }
     foreach ($scene in $scenes) { New-Item -ItemType Directory -Path (Join-Path $inbox $scene) -Force | Out-Null }
 
     $files = @(Get-ChildItem -LiteralPath $inbox -File -Recurse | Sort-Object FullName)
     if ($files.Count -eq 0) {
+        foreach ($item in $list) { Write-Line "$($item.pasta) (até $(Format-Number $item.segundos) s): $($item.quando)" }
         Write-Line "Coloque cada som na pasta da cena dele, em $inbox, e rode de novo." 'WARN'
         if ($OnWindows) { Invoke-Item -LiteralPath $inbox }
         exit 0
@@ -170,9 +175,11 @@ try {
     $script:Ffmpeg = Get-Ffmpeg
     $made = @{}
     $used = @{}
+    $ready = @{}
     foreach ($file in $files) {
         $scene = $file.DirectoryName.Substring($inbox.Length).Trim('\', '/') -replace '\\', '/'
         $label = if ($scene) { "$scene/$($file.Name)" } else { $file.Name }
+        if ($file.Name.StartsWith('_')) { Write-Line "${label}: guardado, não entra (nome começa com _)."; continue }
         if ($Extensions -notcontains $file.Extension) { Write-Line "${label}: ignorado, não é um formato de áudio ou vídeo conhecido." 'WARN'; continue }
         try {
             $plan = Get-Plan $file $scene
@@ -180,8 +187,10 @@ try {
             $made[$plan.Event] = $label
             $folder = if ($scene) { Join-Path $outbox $scene } else { $outbox }
             New-Item -ItemType Directory -Path $folder -Force | Out-Null
-            $seconds = Convert-Sound $file $plan (Join-Path $folder "$($plan.Event).wav")
+            $wav = Join-Path $folder "$($plan.Event).wav"
+            $seconds = Convert-Sound $file $plan $wav
             $used[$scene] = $true
+            $ready[$scene] = @($ready[$scene] | Where-Object { $_ }) + $wav
             Write-Line "$label -> $($plan.Event).wav ($(Format-Number $seconds) s)" 'OK'
             if ($scenes.Count -and $scenes -notcontains $scene) { Write-Line '  Fora das cenas de cenas.json: ninguém vai saber quando tocar este som.' 'WARN' }
             $limit = if ($limits.ContainsKey($scene)) { $limits[$scene] } else { $LongSeconds }
@@ -194,6 +203,21 @@ try {
     }
     foreach ($old in @(Get-ChildItem -LiteralPath $outbox -Filter '*.wav' -File -Recurse)) {
         if (-not $made.ContainsKey($old.BaseName)) { Write-Line "$($old.Name) é de um original que não está mais na pasta. Apague se não usar." 'WARN' }
+    }
+    if ($targets.Count) {
+        $swaps = @()
+        foreach ($scene in $scenes) {
+            $wavs = @($ready[$scene] | Where-Object { $_ })
+            if ($wavs.Count -eq 0) { continue }
+            if (-not $targets.ContainsKey($scene)) { Write-Line "${scene}: convertido, mas a cena ainda não tem som do jogo reservado em cenas.json." 'WARN'; continue }
+            if ($wavs.Count -gt 1) { Write-Line "${scene}: $($wavs.Count) sons, mas só um entra no jogo. Deixe o escolhido e ponha _ no começo do nome dos outros." 'WARN'; continue }
+            # Os argumentos do replace_sound do OpenCAGE. Sem "all", só a variação 0 troca e as outras continuam sorteadas
+            $swaps += [ordered]@{ pasta = $scene; entidade = $targets[$scene].entidade
+                replace_sound = [ordered]@{ event = $targets[$scene].evento; wav_path = $wavs[0]; variations = 'all'; level_only = $true } }
+        }
+        $json = [ordered]@{ trocas = @($swaps) } | ConvertTo-Json -Depth 5
+        [IO.File]::WriteAllText((Join-Path $outbox 'trocas.json'), $json, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Line "Sons prontos para o jogo: $($swaps.Count) (trocas.json)"
     }
     $empty = @($scenes | Where-Object { -not $used.ContainsKey($_) })
     if ($empty.Count) { Write-Line "Cenas ainda sem som: $($empty -join ', ')" }

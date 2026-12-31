@@ -87,12 +87,12 @@ sevastopol-shenanigans/
 ├── tests/              testes da automação
 └── mods/false-contact/
     ├── mod.json        nome, autor e níveis que entram no pacote
-    ├── audio/          originais/ e prontos/ (fora do Git), provisorios/ (gerados por nós)
+    ├── audio/          originais/ (escolhidos), prontos/ (gerados, fora do Git), provisorios/ (sintéticos)
     └── releases/       false-contact-X.Y.Z.omp
 ```
 
 Por isso um documento em vez de quatro: revisão, roadmap e arquitetura compartilham as mesmas evidências e sairiam de sincronia. O checklist manual é dado um passo por vez.
-Nunca versionar arquivos do jogo. Memes: sem licença clara, uso local apenas.
+Nunca versionar arquivos do jogo. Memes escolhidos pelo Gabryel entram em `audio/originais`, por decisão dele em 31/12/2026.
 
 ## 7. Dúvidas que bloqueiam
 

@@ -8,5 +8,9 @@
   { "pasta": "passagem", "segundos": 3, "quando": "Passa correndo na frente do jogador, de uma sala para outra",
     "grafo": "cenas/passagem.json", "entidade": "FA_Som", "evento": "play_alien_attack_lower_pre_movement" },
   { "pasta": "elevador", "segundos": 5, "quando": "Pega o elevador e desce, sem motivo" },
-  { "pasta": "duto", "segundos": 2, "quando": "Parado dentro do duto, sem aparecer no radar: toca só quando ele se revela" }
+  { "pasta": "duto", "segundos": 2, "quando": "Parado dentro do duto, sem aparecer no radar: toca só quando ele se revela" },
+  { "pasta": "atras", "segundos": 3, "quando": "Contato logo atrás do jogador, que está de costas para ele" },
+  { "pasta": "perseguicao", "segundos": 5, "quando": "O falso Alien vem correndo por trás e desiste" },
+  { "pasta": "acima", "segundos": 3, "quando": "Som no teto, em cima do jogador, sem o Alien aparecer" },
+  { "pasta": "fantasma", "segundos": 2, "quando": "Aparece parado na frente do jogador e some em seguida" }
 ]

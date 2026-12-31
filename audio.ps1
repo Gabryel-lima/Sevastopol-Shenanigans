@@ -16,7 +16,7 @@
     Para usar só um trecho, escreva os segundos no nome do arquivo:
         risada@1.5-3.2.mp3   usa de 1,5 s até 3,2 s
 
-    Os originais nunca são alterados. As duas pastas ficam fora do Git.
+    Os originais nunca são alterados. A pasta prontos fica fora do Git.
 
 .EXAMPLE
     audio

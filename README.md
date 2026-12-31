@@ -2,7 +2,7 @@
 
 Mods de *Alien: Isolation* (PC) feitos com o [OpenCAGE](https://opencage.co.uk).
 
-O primeiro é o **False Contact**: contatos falsos no Motion Tracker e sons posicionais. Em construção, sem versão para instalar. O plano está em [PLANO.md](PLANO.md).
+O primeiro é o **False Contact**: contatos falsos no Motion Tracker e sons posicionais. Em construção, sem versão para instalar. Por onde continuar: [ROTEIRO.md](ROTEIRO.md). O plano está em [PLANO.md](PLANO.md).
 
 ## Estado em 30/12/2026
 
@@ -39,6 +39,6 @@ No Windows, só `setup` e `backup` foram testados com o jogo real; o resto, com 
 
 Entra no jogo um som por cena. Para guardar outros na mesma pasta, comece o nome com `_`.
 
-Para usar só um trecho, ponha os segundos no nome: `risada@1.5-3.2.mp3`. Os sons escolhidos ficam fora do Git. Os provisórios, em `audio\provisorios`, foram gerados por síntese para este projeto. Testes: `python3 tests/test_audio.py` (com `pwsh` e `ffmpeg`).
+Para usar só um trecho, ponha os segundos no nome: `risada@1.5-3.2.mp3`. Os sons escolhidos ficam em `audio\originais`, no Git; os direitos são dos respectivos autores. Os WAVs gerados não entram. Os provisórios, em `audio\provisorios`, foram gerados por síntese para este projeto. Testes: `python3 tests/test_audio.py` (com `pwsh` e `ffmpeg`).
 
 Este repositório não contém arquivos do jogo. Projeto de fã, sem vínculo com a SEGA, a Creative Assembly ou a 20th Century Studios.

@@ -65,6 +65,8 @@ O nível já tem 39 `SoundEnvironmentMarker`, que definem a reverberação por a
 
 ## Onde retomar
 
+**A ordem que vale agora está em "Ordem dos testes no jogo", no [`ENCONTROS.md`](ENCONTROS.md).** A lista abaixo guarda os detalhes de preparo.
+
 Testes adiados pelo Gabryel em 30/12/2026. O jogo voltou a poder gravar saves; ligar "Don't write saves" antes de testar e desligar no fim.
 
 1. Entregar o Motion Tracker (ver "Para testar") e conferir o disparo pelo olhar: de costas nada, virando para a porta dispara, e repete depois da espera.
@@ -72,7 +74,7 @@ Testes adiados pelo Gabryel em 30/12/2026. O jogo voltou a poder gravar saves; l
 3. Teste 0 do [`CENAS.md`](CENAS.md): `spawn_npc` e `despawn_npc` em `SCENE_ALIEN`, com modo deus.
 4. Testes 4, 5 e 6 do `RITMO.md`. No 4, anotar se `FC_Restaurado` dispara ao morrer e recarregar.
 5. Trocar pelos áudios escolhidos e voltar aos pesos e à espera do `ritmo.json`.
-6. Só depois, o `ritmo.json` atual (32 nós, 70 links), que ainda não rodou no jogo. O nível tem a versão anterior, de 21 nós, mais o `FC_Olhar` posto à mão; o JSON agora já traz o `FC_Olhar`. Manter posição, sons e banco.
+6. Só depois, o `ritmo.json` atual (33 nós, 70 links), que ainda não rodou no jogo. O nível tem a versão anterior, de 21 nós, mais o `FC_Olhar` posto à mão; o JSON agora já traz o `FC_Olhar`. Manter posição, sons e banco.
 
 Para voltar o nível ao original: backup `20261230-163258-652-manual`.
 

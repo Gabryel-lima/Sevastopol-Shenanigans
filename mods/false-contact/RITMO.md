@@ -2,7 +2,7 @@
 
 Desenho pronto para montar no editor. O grafo está em [`ritmo.json`](ritmo.json), no formato que a ferramenta `create_composite` do `OpenCAGE.MCP.exe` recebe.
 
-**O que está confirmado:** os 32 nós, 70 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo. `tests/test_pinos.py` refaz essa conferência.
+**O que está confirmado:** os 33 nós, 70 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo. `tests/test_pinos.py` refaz essa conferência.
 **O que o jogo já mostrou** (30/12/2026, detalhes no [`MONTAGEM.md`](MONTAGEM.md)): a primeira versão do grafo (21 nós, 46 links, sem o vigia do Alien nem a cena) carrega, o contato aparece no radar e some em cerca de 6 s, e a trava, a espera e o "só uma vez" funcionam.
 **O que falta:** recarregar um checkpoint com o contato ativo, a reação ao Alien e confirmar o som de ouvido. A simulação (`python3 tests/test_ritmo.py`) prova que a lógica é coerente, não que o motor a siga.
 
@@ -29,7 +29,9 @@ Sorteio 4    ─► ping + som plausível ─► idem
 Sorteio 5    ─► ping, som absurdo 2,5 s depois ─► idem   (uma vez; depois vale como "nada")
 Sorteio 6    ─► cena do falso Alien ─► Terminou ─► Espera   (peso 0 até a cena ser ligada)
 
-Limpeza (checkpoint restaurado, perigo ou Cancelar):
+Perigo: não apaga nada; só impede contato ou cena que ainda não começou
+
+Limpeza (checkpoint restaurado ou Cancelar):
   desliga a Zona, aborta os tempos, para ping e sons ─► 20 s ─► religa a Zona e reabre a Trava
 ```
 
@@ -58,9 +60,9 @@ Pesos, 6 s, 90 s e 20 s são pontos de partida, não valores medidos. Ajustar jo
 
 O desenho não depende da resposta: `CheckpointRestoredNotify.restored`, que o jogo usa em 13 composites, aciona a Limpeza. A simulação cobre os quatro casos (tempos e ping, cada um restaurado ou não), e sem essa ligação o ping de fato fica preso nela. No jogo, a M10 não tem essa proteção, o que sugere, sem provar, que o problema seja raro.
 
-## Não esconder um ataque real
+## Durante a caçada
 
-Dois vigias, cada um com seu portão. Com perigo em qualquer um nada começa, e o que estiver ativo é cortado, inclusive a cena.
+Dois vigias, cada um com seu portão. Com perigo em qualquer um nada novo começa, mas o contato ou a cena em andamento termina normalmente.
 
 | Vigia | Observa | Certeza |
 |---|---|---|
@@ -70,6 +72,8 @@ Dois vigias, cada um com seu portão. Com perigo em qualquer um nada começa, e 
 O perigo do Alien só termina quando ele recua, então o erro mais provável é silêncio demais. Nenhum dos dois cobre um Alien perto que ainda não percebeu o jogador.
 
 **Sem ligar os pinos `Alien` e `Vigiar`, o Alien verdadeiro não é observado.**
+
+**Decisão do Gabryel (31/12/2026):** apagar o falso revelava qual ponto era o verdadeiro. O preço aceito é o jogador poder morrer por confiar no ponto errado. Uma cena armada que ainda espera o olhar é desarmada pelo pino `Cena_Desarmar`.
 
 ## Ligar no nível
 
@@ -81,7 +85,7 @@ Na raiz, por proxy quando a entidade estiver em outro composite. No SCI_HOSPITAL
 | `BackstagePlayerDetection_2.activated` | `FC.Vigiar` |
 | `BackstagePlayerDetection_2.deactivated` | `FC.Alien_Saiu` |
 
-Só depois que a cena `passagem` passar nos testes do [`CENAS.md`](CENAS.md), rodar o `script_batch` do MCP com [`cenas/ligar-passagem.json`](cenas/ligar-passagem.json), primeiro com `dry_run`. Ele liga os três pinos (`Cena`, `Cena_Cancelar` e `Terminou`), põe `Weighting_06` = 0,05 e desliga `enable_on_reset` em `FA_Zona`, para a cena não disparar sozinha por cima de um contato. Tudo vai em um passo só de propósito: com peso e sem os links, a trava não reabre. O arquivo supõe que as instâncias na raiz se chamam `FC_Contato_Falso` e `FA_Passagem`; conferir antes.
+Só depois que a cena `passagem` passar nos testes do [`CENAS.md`](CENAS.md), rodar o `script_batch` do MCP com [`cenas/ligar-passagem.json`](cenas/ligar-passagem.json), primeiro com `dry_run`. Ele liga os quatro pinos (`Cena`, `Cena_Cancelar`, `Cena_Desarmar` e `Terminou`), põe `Weighting_06` = 0,05 e desliga `enable_on_reset` em `FA_Zona`, para a cena não disparar sozinha por cima de um contato. Tudo vai em um passo só de propósito: com peso e sem os links, a trava não reabre. O arquivo supõe que as instâncias na raiz se chamam `FC_Contato_Falso` e `FA_Passagem`; conferir antes.
 
 `tests/test_conjunto.py` simula os dois grafos juntos, com essas ligações. No jogo, nada disso rodou.
 
@@ -112,10 +116,10 @@ No nível já montado, trocar o composite pelo novo mantendo posição, sons e b
 | 3 | Voltar depois da espera | Novo contato | Passou |
 | 4 | Recarregar o checkpoint com o contato ativo | Radar limpo; a região volta em cerca de 20 s | Não testado |
 | 5 | Repetir o 4 com um checkpoint salvo durante o contato | Igual | Não testado |
-| 6 | Ser percebido pelo Alien com o contato ativo | O contato some na hora. Anotar qual vigia disparou | Parcial: funciona ligando `FC_Perigo` à mão; falta um Alien real |
+| 6 | Ser percebido pelo Alien com o contato ativo | O contato termina normalmente e nenhum outro começa. Anotar qual vigia disparou | Não testado. A versão gravada no nível ainda corta o contato |
 | 7 | Peso 1 na saída 5 e 0,0001 nas outras, duas vezes | O absurdo toca só na primeira | Passou, disparando o sorteio direto |
 | 8 | Cena ligada, `Weighting_06` = 1 e 0,0001 nas outras | O falso Alien cruza sem se cancelar e o ritmo volta | Depende dos testes do `CENAS.md` |
-| 9 | Repetir o 8 com o Alien verdadeiro atacando | A cena é cortada | Depende dos testes do `CENAS.md` |
+| 9 | Repetir o 8 com o Alien verdadeiro atacando | A cena termina normalmente e nenhuma outra começa | Depende dos testes do `CENAS.md` |
 
 No teste 4, conferir também se `FC_Restaurado` dispara. Num salto para o checkpoint `Entry` (`game.jump_checkpoint`) ele não apareceu no registro, mas isso não é o mesmo que morrer e recarregar.
 

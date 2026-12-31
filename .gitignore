@@ -6,6 +6,5 @@ AI.exe
 *.PCK
 *.BNK
 __pycache__/
-# Sons escolhidos: uso local, salvo licença clara
-mods/*/audio/originais/
+# WAVs gerados pelo audio.cmd a partir de originais/
 mods/*/audio/prontos/

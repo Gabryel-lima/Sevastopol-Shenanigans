@@ -31,6 +31,7 @@ class Sim:
         if ent == "Cena":  # FA_Passagem.Armar: até 10 s esperando o olhar, mais até 8 s de Alien
             self.log.append((self.t, "cena", self.perigo())); e["cena"] = True; self.agenda("cena_fim", self.rng.uniform(2, 18))
             if e["vigia"]: self.sai("FC_Vigia", "Aware")  # pior caso: o falso Alien conta como ameaça
+        elif ent == "Cena_Desarmar": pass  # só impede a cena que ainda não começou; ver test_conjunto.py
         elif ent == "Cena_Cancelar":
             self.fim_cena()  # avisa mesmo sem cena em andamento
         elif ent == "FC_Vigia":
@@ -147,12 +148,18 @@ class Ritmo(unittest.TestCase):
             self.assertEqual([x[2] for x in s.log if x[1] == "sorteio"], [3, 3, 3] if vivo else [])
             self.assertEqual(bool(s.est["trava"]["FC_Trava"]), not vivo)
 
-    def test_so_o_alien_verdadeiro_corta_a_cena(self):
+    def test_perigo_nao_apaga_o_contato_mas_impede_outro(self):
+        for vigia, pino, fim in (("FC_Vigia_Alien", "Attack_set", "Backstage_set"), ("FC_Vigia", "Aware", "Unaware")):
+            s = Sim(1); s.est["trava"]["FC_Trava"] = True; s.sai("FC_Sorteio", "Random_3"); s.ate(1); self.assertTrue(s.est["ping"])
+            s.sai(vigia, pino); s.ate(5.9); self.assertTrue(s.est["ping"], "o ponto que sobra entregaria o verdadeiro")
+            s.ate(6.1); self.assertFalse(s.est["ping"]); s.ate(100); n = len(s.log); s.entra(); self.assertEqual(len(s.log), n, "começou durante a caçada")
+            s.sai(vigia, fim); s.entra(); self.assertGreater(len(s.log), n)
+
+    def test_nada_corta_a_cena_em_andamento(self):
         for real in (False, True):
             s = Sim(1); s.est["trava"]["FC_Trava"] = True; s.sai("FC_Sorteio", "Random_6"); s.ate(1)
-            self.assertTrue(s.est["cena"], "o falso Alien cancelou a própria cena")
             if real: s.sai("FC_Vigia_Alien", "Attack_set")
-            self.assertEqual(s.est["cena"], not real)
+            self.assertTrue(s.est["cena"])
             s.ate(200); self.assertFalse(s.est["trava"]["FC_Trava"]); self.assertTrue(s.est["vigia"])
 
     def test_nunca_prende_nem_sobrepoe(self):
@@ -164,8 +171,8 @@ class Ritmo(unittest.TestCase):
                     self.assertFalse(s.est["trava"].get("FC_Trava"), "trava morta")
                     self.assertTrue(s.est["zona"], "zona desligada")
                     self.assertNotIn("sobreposto", [x[1] for x in s.log])
-                    self.assertFalse([x for x in s.log if x[1] in ("ping", "cena", "FC_Som_Plausivel", "FC_Som_Absurdo") and x[2]],
-                                     "contato ou som durante perigo")
+                    self.assertFalse([x for x in s.log if x[1] in ("ping", "cena", "FC_Som_Plausivel") and x[2]],
+                                     "contato novo durante perigo")
 
     def test_sem_limpeza_o_ping_prende(self):
         """Confere que a simulação enxerga o defeito que a limpeza corrige."""

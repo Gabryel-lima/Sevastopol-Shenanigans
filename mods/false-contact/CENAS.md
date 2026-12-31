@@ -4,13 +4,15 @@ Um segundo Alien, visível, que assusta e vai embora. O verdadeiro não muda. É
 
 **Nada daqui rodou no jogo ainda.** Testes adiados pelo Gabryel em 30/12/2026. Fontes: flowgraphs originais embutidos no OpenCAGE (`b8c8ea9`) e tabela de entidades do CathodeLib (`69ef3a8`).
 
+Situações, ordem dos encontros e a análise do radar estão em [`ENCONTROS.md`](ENCONTROS.md).
+
 ## O que está confirmado nos dados do jogo
 
 | Precisamos de | O jogo já faz |
 |---|---|
 | Outro Alien, só de cena, neste nível | `SCENE_ALIEN`, na `M10_E3` (SCI_HOSPITALLOWER): uma caixa o cria, ele toca uma animação, outra caixa o remove |
 | Dois Aliens ao mesmo tempo | M33: um mesmo gatilho cria `ABDUCTION_ALIEN` e `ALPHA_ALIEN` |
-| Andar até um ponto e sumir | M33: `BETA_WALK_1.succeeded` → `BETA_ALIEN.despawn_npc` |
+| Andar até um ponto e sumir | M33: `BETA_WALK_1.succeeded` → `BETA_ALIEN.despawn_npc`. Em `PODLC_Ripley`, o desenho inteiro da `passagem`: `Alien_2` nasce, `CMD_GoTo_2`, some |
 | Não aparecer no radar | M33 e `m14_sc07`: `finished_spawning` → `CHR_SetShowInMotionTracker.set_false` |
 | Esperar parado e sair do duto | M33, `TUNNEL_ALIEN`: parado e fora do radar, depois `exit_ceiling_vent_6m_fast`; no fim, `enter_ceiling_vent_6m` e some |
 | Som preso ao Alien | `BackstagePlayerDetection`: `Sound.object_position` → `npc_reference` |
@@ -37,7 +39,7 @@ A regra é nunca deixar o falso Alien vivo e sem comando, porque aí ele vira um
 
 ## Cena 1: passagem
 
-O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um lado ao outro e some atrás da parede. Grafo em [`cenas/passagem.json`](cenas/passagem.json) (19 nós, 42 links; nomes de pinos e parâmetros conferidos). É a primeira porque não usa animação e mantém distância.
+O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um lado ao outro e some atrás da parede. Grafo em [`cenas/passagem.json`](cenas/passagem.json) (20 nós, 43 links; nomes de pinos e parâmetros conferidos). É a primeira porque não usa animação e mantém distância.
 
 ### Montagem
 
@@ -66,6 +68,7 @@ O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um
 
 - `Armar`: espera até 10 s o jogador olhar para o corredor. Se ele olhar, a cena começa; se não, só emite `Terminou`.
 - `Disparar`: começa já, sem conferir o olhar.
+- `Desarmar`: impede a cena que ainda espera o olhar; se o Alien já nasceu, não muda nada. `Terminou` sai no prazo do `Armar`.
 - `Cancelar`: remove o Alien e desarma. `Terminou` chega em até 18 s, mesmo se nada estava acontecendo.
 - `Terminou`: sai no fim de todo `Armar` ou `Disparar` aceito.
 - Ao ligar no ritmo, `FA_Zona` fica com `enable_on_reset` desligado.

@@ -25,7 +25,7 @@ Estado em 30/12/2026, no PC do Gabryel (OpenCAGE 1.0.0.0, jogo da Epic). O níve
 | `play_computer_android_comms_off_right` | 30 m | livre |
 | `play_alien_attack_lower_pre_movement` | 50 m | livre |
 
-Trocar um som é repetir o `replace_sound` com outro WAV. Os eventos de `Dynamic_Load` não servem: cada nível carrega o seu.
+Trocar um som é repetir o `replace_sound` com outro WAV; `audio.cmd` deixa os argumentos prontos em `audio/prontos/trocas.json`. Usar `variations: "all"`: sem isso só a variação 0 troca, e as outras do evento original continuam tocando (`McpAnimationAssetTools.cs`). Conferir com `describe_sound_event` se os eventos já trocados têm mais de uma. Os eventos de `Dynamic_Load` não servem: cada nível carrega o seu.
 
 ## Pesos do sorteio: nunca usar zero no meio
 
@@ -72,7 +72,7 @@ Testes adiados pelo Gabryel em 30/12/2026. O jogo voltou a poder gravar saves; l
 3. Teste 0 do [`CENAS.md`](CENAS.md): `spawn_npc` e `despawn_npc` em `SCENE_ALIEN`, com modo deus.
 4. Testes 4, 5 e 6 do `RITMO.md`. No 4, anotar se `FC_Restaurado` dispara ao morrer e recarregar.
 5. Trocar pelos áudios escolhidos e voltar aos pesos e à espera do `ritmo.json`.
-6. Só depois, o `ritmo.json` atual (31 nós, 66 links), que ainda não rodou no jogo. O nível tem a versão anterior, de 21 nós. Manter posição, sons, banco e `FC_Olhar`, que não está no JSON.
+6. Só depois, o `ritmo.json` atual (32 nós, 70 links), que ainda não rodou no jogo. O nível tem a versão anterior, de 21 nós, mais o `FC_Olhar` posto à mão; o JSON agora já traz o `FC_Olhar`. Manter posição, sons e banco.
 
 Para voltar o nível ao original: backup `20261230-163258-652-manual`.
 

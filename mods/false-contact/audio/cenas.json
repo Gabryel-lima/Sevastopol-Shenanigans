@@ -1,9 +1,12 @@
 [
-  { "pasta": "radar/plausivel", "segundos": 6, "quando": "Contato falso no radar: som que poderia ser do Alien de verdade" },
-  { "pasta": "radar/absurdo", "segundos": 3.5, "quando": "Contato falso no radar: a piada" },
+  { "pasta": "radar/plausivel", "segundos": 6, "quando": "Contato falso no radar: som que poderia ser do Alien de verdade",
+    "grafo": "ritmo.json", "entidade": "FC_Som_Plausivel", "evento": "play_computer_android_comms_on_left" },
+  { "pasta": "radar/absurdo", "segundos": 3.5, "quando": "Contato falso no radar: a piada",
+    "grafo": "ritmo.json", "entidade": "FC_Som_Absurdo", "evento": "play_computer_android_comms_off_left" },
   { "pasta": "falso-ataque/bote", "segundos": 2, "quando": "O falso Alien pula no jogador como se fosse matar" },
   { "pasta": "falso-ataque/fuga", "segundos": 5, "quando": "Depois do falso ataque, ele sai correndo" },
-  { "pasta": "passagem", "segundos": 3, "quando": "Passa correndo na frente do jogador, de uma sala para outra" },
+  { "pasta": "passagem", "segundos": 3, "quando": "Passa correndo na frente do jogador, de uma sala para outra",
+    "grafo": "cenas/passagem.json", "entidade": "FA_Som", "evento": "play_alien_attack_lower_pre_movement" },
   { "pasta": "elevador", "segundos": 5, "quando": "Pega o elevador e desce, sem motivo" },
   { "pasta": "duto", "segundos": 2, "quando": "Parado dentro do duto, sem aparecer no radar: toca só quando ele se revela" }
 ]

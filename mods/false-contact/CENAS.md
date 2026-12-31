@@ -60,7 +60,7 @@ O jogador entra na zona **e** olha para o corredor; o Alien cruza correndo de um
 | 6 | Restaurar checkpoint com ele na tela | Não sobra Alien |
 | 7 | Cena com o Alien verdadeiro por perto | O verdadeiro age normalmente |
 
-**Conflito esperado com o ritmo:** o monitor de perigo do `RITMO.md` usa `CheckAllNPCs`. O falso Alien pode ser contado como ameaça e cancelar a própria cena. Por isso `FA_Passagem` não está ligado ao sorteio; ligar só depois do teste 7, como descrito no `RITMO.md`.
+**Conflito esperado com o ritmo:** o monitor de perigo do `RITMO.md` usa `CheckAllNPCs`. O falso Alien pode ser contado como ameaça e cancelar a própria cena. Por isso `FA_Passagem` não está ligado ao sorteio; ligar só depois do teste 7, com [`cenas/ligar-passagem.json`](cenas/ligar-passagem.json), como descrito no `RITMO.md`.
 
 ### Pinos para o ritmo
 

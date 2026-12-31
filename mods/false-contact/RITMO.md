@@ -2,7 +2,7 @@
 
 Desenho pronto para montar no editor. O grafo está em [`ritmo.json`](ritmo.json), no formato que a ferramenta `create_composite` do `OpenCAGE.MCP.exe` recebe.
 
-**O que está confirmado:** os 31 nós, 66 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo.
+**O que está confirmado:** os 32 nós, 70 links e todos os parâmetros existem na tabela de entidades do CathodeLib (`69ef3a8`), com o tipo de pino certo. `tests/test_pinos.py` refaz essa conferência.
 **O que o jogo já mostrou** (30/12/2026, detalhes no [`MONTAGEM.md`](MONTAGEM.md)): a primeira versão do grafo (21 nós, 46 links, sem o vigia do Alien nem a cena) carrega, o contato aparece no radar e some em cerca de 6 s, e a trava, a espera e o "só uma vez" funcionam.
 **O que falta:** recarregar um checkpoint com o contato ativo, a reação ao Alien e confirmar o som de ouvido. A simulação (`python3 tests/test_ritmo.py`) prova que a lógica é coerente, não que o motor a siga.
 
@@ -22,7 +22,7 @@ O teste no jogo confirmou: o ponto aparece no radar.
 ## Fluxo
 
 ```
-Zona ─► dois Portões (há perigo?) ─não─► Trava ─► Sorteio
+Zona ─► Olhar (virou para o contato?) ─► dois Portões (há perigo?) ─não─► Trava ─► Sorteio
 Sorteio 1, 2 ─► nada ───────────────────────────────► Espera 90 s ─► reabre a Trava
 Sorteio 3    ─► ping ───────────► Duração 6 s ─► fim ─► Espera
 Sorteio 4    ─► ping + som plausível ─► idem
@@ -81,15 +81,9 @@ Na raiz, por proxy quando a entidade estiver em outro composite. No SCI_HOSPITAL
 | `BackstagePlayerDetection_2.activated` | `FC.Vigiar` |
 | `BackstagePlayerDetection_2.deactivated` | `FC.Alien_Saiu` |
 
-Só depois que a cena `passagem` passar nos testes do [`CENAS.md`](CENAS.md):
+Só depois que a cena `passagem` passar nos testes do [`CENAS.md`](CENAS.md), rodar o `script_batch` do MCP com [`cenas/ligar-passagem.json`](cenas/ligar-passagem.json), primeiro com `dry_run`. Ele liga os três pinos (`Cena`, `Cena_Cancelar` e `Terminou`), põe `Weighting_06` = 0,05 e desliga `enable_on_reset` em `FA_Zona`, para a cena não disparar sozinha por cima de um contato. Tudo vai em um passo só de propósito: com peso e sem os links, a trava não reabre. O arquivo supõe que as instâncias na raiz se chamam `FC_Contato_Falso` e `FA_Passagem`; conferir antes.
 
-| De | Para |
-|---|---|
-| `FC.Cena` | `FA_Passagem.Armar` |
-| `FC.Cena_Cancelar` | `FA_Passagem.Cancelar` |
-| `FA_Passagem.Terminou` | `FC.Cena_Terminou` |
-
-E então `Weighting_06` = 0,05 e `enable_on_reset` = false em `FA_Zona`, para a cena não disparar sozinha por cima de um contato. Com peso e sem esses links, a trava não reabre.
+`tests/test_conjunto.py` simula os dois grafos juntos, com essas ligações. No jogo, nada disso rodou.
 
 **Por que o falso Alien não cancela a própria cena:** o vigia do Alien só conhece o verdadeiro. O vigia geral, que contaria o falso, é desligado antes de a cena começar e religado quando ela termina. Durante a cena (cerca de 30 s no máximo), humanos e androides não são observados; o Alien verdadeiro continua sendo. Nunca ligar o falso Alien ao pino `Alien`.
 
@@ -100,12 +94,12 @@ E então `Weighting_06` = 0,05 e `enable_on_reset` = false em `FA_Zona`, para a 
 ## Montagem
 
 1. Criar com `create_composite`, passando `ritmo.json`, mais `place_in: "root"` e a posição da região. Salvar e recarregar o nível: um composite novo não entra pelo Live Link.
-2. Mover `FC_Contato` para um lugar plausível, a 8–18 m, que o jogador não veja (o alcance padrão em `SetMotionTrackerRange` é 20). Ajustar `half_dimensions` de `FC_Zona`.
+2. Mover `FC_Contato` para um lugar plausível, a 8–18 m, que o jogador não veja (o alcance padrão em `SetMotionTrackerRange` é 20). Ajustar `half_dimensions` de `FC_Zona`. O contato só sai com o jogador na zona **e** olhando para `FC_Contato`; `FC_Olhar` não considera paredes.
 3. Definir `sound_event` em `FC_Som_Plausivel` e `FC_Som_Absurdo`. O banco é carregado à parte (ver `PLANO.md`).
 4. **Versão de teste:** `Weighting_03` = 1, os pesos 1, 2, 4 e 5 = 0,0001 (nunca 0, ver Decisões), `allow_same_pin_in_succession` = true, `FC_Espera.Sec` = 5. O `true` é necessário: proibir repetição obrigaria o sorteio a alternar com as outras saídas. Voltar aos valores do `ritmo.json` antes de distribuir.
 5. Usar uma região longe de pontos de salvamento.
 
-No nível já montado, trocar o composite pelo novo mantendo posição, sons e banco. `Weighting_06` pode ficar em 0 por ser a última saída.
+No nível já montado, trocar o composite pelo novo mantendo posição, sons e banco. O `FC_Olhar` já vem no JSON. `Weighting_06` pode ficar em 0 por ser a última saída.
 
 `Disparar` e `Cancelar` são pinos do composite, para acionar sem andar até a região.
 
@@ -113,7 +107,7 @@ No nível já montado, trocar o composite pelo novo mantendo posição, sons e b
 
 | # | Fazer | Esperado | Situação |
 |---|---|---|---|
-| 1 | Entrar na região | Um contato, que some em cerca de 6 s | Passou |
+| 1 | Entrar na região e olhar para o contato | Um contato, que some em cerca de 6 s | Passou |
 | 2 | Sair e voltar durante o contato e na espera | Nada de novo | Passou durante o contato; na espera, falta |
 | 3 | Voltar depois da espera | Novo contato | Passou |
 | 4 | Recarregar o checkpoint com o contato ativo | Radar limpo; a região volta em cerca de 20 s | Não testado |

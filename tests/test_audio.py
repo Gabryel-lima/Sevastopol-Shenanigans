@@ -1,7 +1,7 @@
 """Testes do audio.ps1 em Linux/macOS, com ffmpeg de verdade.
 Uso: PWSH=/caminho/pwsh python3 tests/test_audio.py
 Não prova compatibilidade com o PowerShell 5.1."""
-import array, math, os, shutil, subprocess, tempfile, unittest, wave
+import array, json, math, os, shutil, subprocess, tempfile, unittest, wave
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -50,6 +50,19 @@ class Audio(unittest.TestCase):
         shutil.copy(REPO / "mods/false-contact/audio/cenas.json", self.mod / "audio"); self.run_audio()
         self.tone("falso-ataque/bote/a.wav", d=4); self.tone("falso-ataque/fuga/a.wav", d=4)
         o = self.run_audio(); self.assertEqual(o.count("Longo:"), 1); self.assertIn("a@0-2.wav", o)
+    def test_swap_list(self):
+        shutil.copy(REPO / "mods/false-contact/audio/cenas.json", self.mod / "audio")
+        self.assertIn("radar/absurdo (até 3.5 s): ", self.run_audio())
+        swaps = lambda: json.loads((self.out / "trocas.json").read_text("utf-8"))["trocas"]
+        self.tone("radar/plausivel/batida.wav"); self.tone("radar/absurdo/a.wav"); self.tone("radar/absurdo/b.wav"); self.tone("duto/x.wav")
+        o = self.run_audio(); self.assertIn("radar/absurdo: 2 sons", o); self.assertIn("duto: convertido, mas", o)
+        [t] = swaps(); r = t["replace_sound"]; self.assertEqual((t["pasta"], t["entidade"]), ("radar/plausivel", "FC_Som_Plausivel"))
+        self.assertTrue(Path(r["wav_path"]).is_file()); self.assertTrue(Path(r["wav_path"]).is_absolute())
+        self.assertEqual({k: v for k, v in r.items() if k != "wav_path"}, {"event": "play_computer_android_comms_on_left", "variations": "all", "level_only": True})
+        (self.src / "radar/absurdo/b.wav").rename(self.src / "radar/absurdo/_b.wav")
+        self.assertIn("_b.wav: guardado", self.run_audio()); self.assertEqual([t["pasta"] for t in swaps()], ["radar/plausivel", "radar/absurdo"])
+        for f in self.src.rglob("*.wav"): f.rename(f.with_name("_" + f.name.lstrip("_")))
+        self.run_audio(); self.assertEqual(swaps(), [])
     def test_video(self):
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=d=1:s=64x64", "-f", "lavfi", "-i", "sine=d=1", str(self.src / "v.mp4")], check=True)
         self.run_audio(); self.assertTrue(self.read("FC_V.wav"))

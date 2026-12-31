@@ -1,7 +1,7 @@
 # Sevastopol-Shenanigans
 
 Mods de *Alien: Isolation* (cópia da Epic, Windows) com o OpenCAGE. Responder em português.
-Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automação no `README.md`.
+Ler `ROTEIRO.md` primeiro: decisões, próximo passo e perguntas em aberto. Depois `PLANO.md`: evidências, riscos e fases. Uso da automação no `README.md`.
 
 ## Estado
 - Fase 0 (ambiente): feita em 30/12/2026 no PC do Gabryel (Epic, reconhecida como `EPIC_GAMES_STORE`).

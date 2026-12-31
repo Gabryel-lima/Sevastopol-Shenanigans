@@ -2,7 +2,7 @@
 
 Mods de *Alien: Isolation* (PC) feitos com o [OpenCAGE](https://opencage.co.uk).
 
-O primeiro é o **False Contact**: contatos falsos no Motion Tracker e sons posicionais. Em construção, sem versão para instalar. O plano está em [PLANO.md](PLANO.md).
+O primeiro é o **False Contact**: contatos falsos no Motion Tracker e sons posicionais. Em construção, sem versão para instalar. Por onde continuar: [ROTEIRO.md](ROTEIRO.md). O plano está em [PLANO.md](PLANO.md).
 
 ## Estado em 30/12/2026
 

@@ -65,6 +65,8 @@ O nível já tem 39 `SoundEnvironmentMarker`, que definem a reverberação por a
 
 ## Onde retomar
 
+**A ordem que vale agora está em "Ordem dos testes no jogo", no [`ENCONTROS.md`](ENCONTROS.md).** A lista abaixo guarda os detalhes de preparo.
+
 Testes adiados pelo Gabryel em 30/12/2026. O jogo voltou a poder gravar saves; ligar "Don't write saves" antes de testar e desligar no fim.
 
 1. Entregar o Motion Tracker (ver "Para testar") e conferir o disparo pelo olhar: de costas nada, virando para a porta dispara, e repete depois da espera.

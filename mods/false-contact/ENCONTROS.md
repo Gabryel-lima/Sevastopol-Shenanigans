@@ -92,6 +92,29 @@ Começar pelo primeiro: nasce, fica parado 1 a 2 s (`CMD_Idle`) e some. É a exc
 
 Fica para depois, mas não parece inviável: o OpenCAGE tem `import_animation`, que adapta uma animação externa a outro esqueleto. Ninguém testou com o Alien.
 
+## Ordem dos testes no jogo
+
+Do mais barato ao mais incerto. Regras para não travar:
+
+- **Uma pergunta por teste**, com resposta de passou ou falhou. "Mais ou menos" conta como falhou.
+- **No máximo duas tentativas**, mudando uma coisa só entre elas. Falhou duas vezes, anota-se o que houve e segue o plano B, sem uma terceira.
+- **Um teste que falha não para os outros**, salvo o que a coluna "Trava" diz.
+- Antes de cada sessão: backup do nível e "Don't write saves" ligado. No fim, desligar.
+
+| # | Pergunta | Como | Passou se | Plano B após duas falhas | Trava |
+|---|---|---|---|---|---|
+| 1 | Nosso som toca no jogo? | No nível já gravado, `call_method` `start` em `FC_Som_Absurdo`, perto do contato | Dá para ouvir, e o lado muda ao girar a câmera, 3 de 3 | Trocar o evento por um de `find_spare_sound_events`; se não der, criar um soundbank | Só o som. O resto segue mudo |
+| 2 | O Alien aparece, corre e some? | Primeiro `spawn_npc` e `despawn_npc` em `SCENE_ALIEN`, sem montar nada. Depois, `Disparar` na `passagem` | Nasce, cruza e some em até 8 s, 3 de 3, sem sobrar Alien | Nasce, mas não corre: animação com deslocamento no lugar do `CMD_GoTo`. Nem nasce: só radar e som | 3, 4 e 5 |
+| 3 | Ele deixa o jogador vivo? | Ficar no caminho e encostar nele, com modo deus; depois, sem | Nenhum ataque em 5 vezes com e 5 sem modo deus | Manter 6 m de distância em todas as cenas e tirar o falso bote | 5, e as cenas de perto |
+| 4 | O verdadeiro atrapalha? | Rodar a `passagem` com ele por perto; depois, com `NPC_WithdrawAlien` antes | Ele age normalmente nas cenas de longe; com o recuo, não chega ao jogador durante a cena, 3 de 3 | Fazer cenas de perto só em trechos em que o verdadeiro não existe | Só as cenas de perto |
+| 5 | Ele pode ter IA própria? | `CMD_ModifyCombatBehaviour` com o ataque proibido, só no falso | Anda e procura por 5 minutos perto do jogador sem matar, e o verdadeiro ainda mata | Ficar no roteiro, com mais variações | Nada |
+
+**Já dá para entregar algo em qualquer ponto:** com o 1, contatos com som; com o 2, a corrida no corredor; com o 3 e o 4, o falso bote. O 5 é melhoria, não requisito.
+
+Correm em paralelo, sem depender desses: escolher os sons e comparar no radar um ponto que anda (`MoveInTime`) com o Alien real.
+
+**O risco de ficar só no roteiro:** o jogador decora. Por isso cada cena precisa de mais de um corredor, sentido e desfecho, e às vezes não acontece nada.
+
 ## Gatilhos naturais do jogo (referência, não padrão)
 
 | Confirmado nos dados | Onde |

@@ -8,6 +8,7 @@
     {"tool": "add_links", "arguments": {"composite": "root", "links": [
       {"from": "FC_Contato_Falso", "param": "Cena", "to": "FA_Passagem", "to_param": "Armar"},
       {"from": "FC_Contato_Falso", "param": "Cena_Cancelar", "to": "FA_Passagem", "to_param": "Cancelar"},
+      {"from": "FC_Contato_Falso", "param": "Cena_Desarmar", "to": "FA_Passagem", "to_param": "Desarmar"},
       {"from": "FA_Passagem", "param": "Terminou", "to": "FC_Contato_Falso", "to_param": "Cena_Terminou"}
     ]}}
   ]

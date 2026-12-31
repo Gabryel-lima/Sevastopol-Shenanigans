@@ -11,10 +11,10 @@ Ler `PLANO.md` antes de trabalhar: evidências, riscos e fases. Uso da automaç�
 - Não alterar arquivos do jogo sem backup e sem o usuário saber. Não apagar backups. Não patchear o `AI.exe` por conta própria.
 - Não inventar entidades, pinos ou caminhos: conferir na documentação (opencage.co.uk/docs) ou no código do OpenCAGE/CathodeLib. Separar o que foi confirmado do que é suposição.
 - Não abrir nem salvar níveis no OpenCAGE com o jogo usando os mesmos arquivos.
-- O repositório é público: nada de arquivos do jogo nem áudio de terceiros sem licença, inclusive dentro de `.omp`.
+- O repositório é público: nada de arquivos do jogo, inclusive dentro de `.omp`. Exceção para áudio: o Gabryel autorizou versionar aqui os áudios de meme que ele escolheu (31/12/2026), sabendo que o repositório é público. Não incluir gravação pessoal ou privada.
 - Pedir ao usuário uma ação manual por vez.
 - Git: uma única branch por sessão e um único PR para a `main`.
-- Merge na `main` sem pedir, depois de revisar o diff e passar os testes (autorizado pelo Gabryel em 30/12/2026). Não fazer merge com teste falhando, arquivo do jogo ou áudio sem licença. A documentação precisa dizer o que não foi testado no jogo.
+- Merge na `main` sem pedir, depois de revisar o diff e passar os testes (autorizado pelo Gabryel em 30/12/2026). Não fazer merge com teste falhando, arquivo do jogo ou gravação pessoal. A documentação precisa dizer o que não foi testado no jogo.
 
 ## Técnica
 - `mod.ps1` precisa rodar no Windows PowerShell 5.1: UTF-8 com BOM, sem `??`, `&&` ou operador ternário.

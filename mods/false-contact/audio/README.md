@@ -1,6 +1,6 @@
 # Áudio
 
-`audio.cmd` converte o que estiver em `originais/` para WAV mono, 48 kHz, PCM de 16 bits, em `prontos/`. As duas pastas ficam fora do Git.
+`audio.cmd` converte o que estiver em `originais/` para WAV mono, 48 kHz, PCM de 16 bits, em `prontos/`. `originais/` está no Git, por decisão do Gabryel; `prontos/`, não. Os MP3 foram guardados sem os metadados, que traziam dados do celular de quem os criou; o som é idêntico.
 
 ## Cenas
 
@@ -17,9 +17,11 @@ Em `cenas.json`, `grafo` e `entidade` dizem quem toca o som, e `evento`, qual so
 | `radar/plausivel` | `FC_Som_Plausivel` | No nível, com som provisório; ninguém ouviu |
 | `radar/absurdo` | `FC_Som_Absurdo` | No nível, com som provisório; ninguém ouviu |
 | `passagem` | `FA_Som` | Grafo pronto, fora do jogo |
-| `falso-ataque/bote`, `falso-ataque/fuga`, `elevador`, `duto` | Ninguém ainda | Só a pasta: falta o grafo e reservar o evento |
+| `falso-ataque/bote`, `falso-ataque/fuga`, `elevador`, `duto`, `atras`, `perseguicao`, `acima`, `fantasma` | Ninguém ainda | Só a pasta: falta o grafo e reservar o evento |
 
-Faltam eventos: das quatro pastas sem grafo, só duas cabem nos eventos livres do [`MONTAGEM.md`](../MONTAGEM.md). Achar mais dois no PC, com o OpenCAGE, ou criar um soundbank.
+Faltam eventos: das oito pastas sem grafo, só duas cabem nos eventos livres do [`MONTAGEM.md`](../MONTAGEM.md). Para achar mais, usar a ferramenta `find_spare_sound_events` do OpenCAGE, no PC do jogo, ou criar um soundbank.
+
+Sons ainda sem cena ficam em `originais/_para-ouvir`. Não rode `audio.cmd` com eles lá: o `_` só vale para nome de arquivo, e ele converteria todos.
 
 `prontos/trocas.json` traz, por cena, os argumentos do `replace_sound`.
 

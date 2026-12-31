@@ -121,6 +121,12 @@ class Passagem(unittest.TestCase):
             s = Sim(); s.sai("Armar", "Armar"); s.anda(5); s.sai(*corte); s.olha(); s.anda(19.9)
             self.assertEqual((s.conta("nasce"), s.conta("Terminou")), (0, 1))
 
+    def test_desarmar_so_impede_o_que_nao_comecou(self):
+        s = Sim(); s.sai("Armar", "Armar"); s.anda(2); s.sai("Desarmar", "Desarmar"); s.olha(); s.anda(30)
+        self.assertEqual((s.conta("nasce"), s.conta("Terminou")), (0, 1))
+        s = Sim(); s.sai("Armar", "Armar"); s.olha(); s.anda(1); s.sai("Desarmar", "Desarmar"); self.assertTrue(s.vivo)
+        s.anda(30); self.assertEqual((s.vivo, s.conta("Terminou")), (False, 1))
+
     def test_sem_o_limite_ele_ficaria_solto(self):
         g = copy.deepcopy(PASSAGEM); g["links"] = [l for l in g["links"] if l["from"] != "FA_Limite"]
         s = Sim(g, corrida=None); s.sai("FA_Olhar", "enter"); s.anda(60); self.assertTrue(s.vivo)

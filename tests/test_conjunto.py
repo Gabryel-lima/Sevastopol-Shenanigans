@@ -37,7 +37,7 @@ class Conjunto(test_ritmo.Sim):
         self.cena = Cena(self, self.links, semente=semente, **cena)
 
     def chama(self, ent, m):
-        if ent not in ("Cena", "Cena_Cancelar"):
+        if ent not in ("Cena", "Cena_Cancelar", "Cena_Desarmar"):
             if self.tipo[ent] == "MotionTrackerPing" and m == "start_ping" and self.cena.vivo: self.log.append((self.t, "sobreposto"))
             return super().chama(ent, m)
         alvo = self.links.get(("FC_Contato_Falso", ent))
@@ -74,9 +74,12 @@ class Juntos(unittest.TestCase):
                     self.assertFalse(s.perigo()); s.ate(200)
                     self.assertFalse(s.cena.vivo); self.assertFalse(s.est["trava"]["FC_Trava"]); self.assertTrue(s.est["vigia"])
 
-    def test_alien_verdadeiro_corta_a_cena(self):
-        s = Conjunto(1); s.sai("FC_Sorteio", "Random_6"); s.ate(1); s.cena.olha(); s.ate(1.5); self.assertTrue(s.cena.vivo)
-        s.sai("FC_Vigia_Alien", "Attack_set"); self.assertFalse(s.cena.vivo)
+    def test_cacada_deixa_terminar_mas_nao_deixa_comecar(self):
+        for correndo in (True, False):
+            s = Conjunto(1); s.est["trava"]["FC_Trava"] = True; s.sai("FC_Sorteio", "Random_6"); s.ate(1)
+            if correndo: s.cena.olha(); s.ate(1.5)
+            s.sai("FC_Vigia_Alien", "Attack_set"); s.cena.olha(); s.ate(1.7); self.assertEqual(s.cena.vivo, correndo)
+            s.ate(200); self.assertFalse(s.cena.vivo); self.assertFalse(s.est["trava"]["FC_Trava"]); self.assertTrue(s.est["vigia"])
 
     def test_a_cena_nao_comeca_sozinha(self):
         zona = next(e for e in ligado(test_cenas.PASSAGEM)["entities"] if e["ref"] == "FA_Zona")

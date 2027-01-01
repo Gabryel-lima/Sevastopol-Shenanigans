@@ -9,7 +9,7 @@ Ler isto primeiro. **Atualizado em 01/01/2027:** o evento Dexter (falso Alien vi
 - Não é preciso criar uma cópia do jogador para ele correr.
 - No radar, falso e verdadeiro podem aparecer juntos ou separados. O falso não some quando o verdadeiro começa a caçar; o jogador pode morrer por confiar no ponto errado, e isso é aceito.
 - O verdadeiro não pode se aproveitar do falso bote: ele fica longe enquanto a cena roda.
-- O falso também pode surgir e sumir como um fantasma. Dançar fica para depois.
+- O falso também pode surgir e sumir como um fantasma. Dançar fica para depois, em um mod separado: o [plano](mods/alien-dance/PLANO.md) está escrito e nada foi montado.
 - Os áudios ficam neste repositório, que é público. Quem escolhe a situação de cada som é o Gabryel.
 
 ## No Windows, um passo por vez
@@ -55,3 +55,4 @@ Nenhuma trava os testes 1 a 3. Sem resposta, vale a sugestão.
 | [`RITMO.md`](mods/false-contact/RITMO.md) | Quando um contato falso acontece |
 | [`MONTAGEM.md`](mods/false-contact/MONTAGEM.md) | O que está gravado no nível e o que já foi testado |
 | [`audio/README.md`](mods/false-contact/audio/README.md) | Como os sons entram no jogo |
+| [`alien-dance/PLANO.md`](mods/alien-dance/PLANO.md) | Plano futuro: outro mod, com o Alien dançando |

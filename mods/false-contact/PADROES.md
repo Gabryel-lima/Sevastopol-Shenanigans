@@ -2,11 +2,11 @@
 
 O jogo é grande demais para montar sala por sala. Aqui cada **situação** que se repete recebe uma ideia, um som e uma forma de testar. O que funcionar em um lugar é levado aos outros do mesmo tipo.
 
-Lido no OpenCAGE 1.0.0.0, na cópia da Epic, em 31/12/2026. **Nenhuma ideia daqui rodou no jogo.** "Confirmado" quer dizer visto nos arquivos dos níveis.
+Lido no OpenCAGE 1.0.0.0, na cópia da Epic, em 31/12/2026. **Só o padrão 2b rodou no jogo, na cópia de teste.** "Confirmado" quer dizer visto nos arquivos dos níveis.
 
 ## As três respostas principais
 
-**Dá para ter um ambiente de teste separado?** Sim, pela ferramenta. O `duplicate_level` copia um nível inteiro com luz, eco, chão navegável e sons. A simulação com o hospital passou: 58 arquivos, 726 MB. A cópia ainda não foi criada nem aberta no jogo. Ela acrescenta um nível à lista do jogo (`MAIN.PKG`), então o backup vem antes.
+**Dá para ter um ambiente de teste separado?** Sim, pela ferramenta. O `duplicate_level` copia um nível inteiro com luz, eco, chão navegável e sons. A simulação com o hospital passou: 58 arquivos, 726 MB. A cópia `FC_TESTE` foi criada em 31/12/2026 e abre no jogo. Ela acrescenta um nível à lista do jogo (`MAIN.PKG`), então o backup vem antes.
 
 **As salas seguem um padrão?** Em boa parte. Os criadores do jogo já marcaram os ambientes com um tipo de eco (`SoundEnvironmentMarker`, 682 marcações com esse campo em 21 mapas lidos). E armários, elevadores e saídas de duto são peças prontas, repetidas em vários níveis.
 
@@ -50,6 +50,8 @@ As perguntas sem resposta usam a sugestão. Nenhuma trava o teste 1.
 |---|---|---|---|---|---|---|
 | 1 | **Corredor reto e longo** | Vem correndo por trás, chega perto e desiste | `perseguicao` | Eco de corredor ou corredor longo, mais conferência do comprimento | Ele passa direto pelo jogador ou para e volta? | Passa direto e some na próxima porta |
 | 2 | **Cruzamento ou curva** | Cruza correndo à frente, de um lado ao outro | `passagem` | À mão | Ele olha para o jogador no meio do caminho? | Não; só cruza |
+| 2b | **Curva que abre para um lugar maior** | Parado ao fundo, observando. A música só toca quando o jogador o vê ou chega perto (ideia do Gabryel) | `observador` (Dexter) | À mão | Respondido: olhar através de parede não dispara | **Aprovado pelo Gabryel jogando**: some um pouco depois da música. Grafo em [`cenas/observador.json`](cenas/observador.json) |
+| 2c | **Ele surge nas costas** | Num momento sorteado, aparece parado a 4 a 15 m, fora da câmera; o jogador se vira e ele está ali | `observador` | Vários pontos à mão em cada área | Respondido: não some quando o jogador chega perto | Ver abaixo |
 | 3 | **Sala com duto no teto** | Barulho em cima, sem aparecer. Mais tarde, ele desce e foge | `acima`, `duto` | Peça `VentTraversalMarker` | O barulho já é engraçado ou só assusta? | Só assusta; a piada fica para a descida |
 | 4 | **Jogador no armário** | Passa na frente da porta e vai embora | `passagem` | Peça `Hiding_Cupboard` | Ele para e encara o armário? | Para 1 s e sai, sem abrir |
 | 5 | **Elevador** | Entra e desce sem motivo | `elevador` | Peça `Internal_Lift` | O jogador vê a porta fechar ou só escuta? | Vê de longe |
@@ -60,7 +62,42 @@ As perguntas sem resposta usam a sugestão. Nenhuma trava o teste 1.
 
 O padrão 9 é o que já está montado, e o ponto dele já apareceu no radar. É a reserva certa porque não precisa de espaço, de caminho livre nem do Alien.
 
-**O que é hipótese em todos os outros:** que o falso Alien apareça, corra e suma sob comando (teste 2) e que ele nunca mate (teste 3). No padrão 5, também que ele ande no elevador. No 3, o nome da animação de descer. No 4, que o jogador escondido possa disparar a cena.
+**O que é hipótese nos outros, fora o 2b:** que o falso Alien apareça, corra e suma sob comando (teste 2) e que ele nunca mate (teste 3). No padrão 5, também que ele ande no elevador. No 3, o nome da animação de descer. No 4, que o jogador escondido possa disparar a cena.
+
+## Surgir nas costas
+
+Grafos: [`cenas/surpresa-ponto.json`](cenas/surpresa-ponto.json) (um ponto) e [`cenas/surpresa.json`](cenas/surpresa.json) (sorteio de tempo e de ponto no saguão). Montado na `FC_TESTE`, **ainda não testado no jogo**.
+
+- Ao entrar na área, sorteia uma espera (6, 12 ou 20 s no teste) e depois um entre 10 pontos.
+- O ponto só vale se o jogador não estiver a menos de 4 m, estiver até cerca de 11 a 15 m (a área é quadrada) e não o tiver na tela, com folga. Se não valer, tenta outro em 0,5 s.
+- A música começa quando ele é visto sem parede no meio, ou quando o jogador chega a 3 m. Ele some 12 s depois. Se ninguém o vir em 25 s, some em silêncio.
+- Só um de cada vez.
+
+| | Confirmado nos níveis originais | Falta testar |
+|---|---|---|
+| Como o verdadeiro surge | Em 34 das 35 vezes em que `spawns_backstage` está definido, nasce escondido nos dutos | Que o nosso surja sem atraso nem barulho |
+| Radar | O jogo esconde Aliens de cena com `CHR_SetShowInMotionTracker` em alguns casos. Não usamos | Que ele, parado, não apareça |
+| O verdadeiro | `CHR_IsWithinRange` mede a distância de um personagem ao jogador | Só surgir com ele longe. Não está no grafo, e a cópia não o tem presente |
+
+Antes de ir para a campanha: esperas bem mais longas, limite por nível e a trava do Alien verdadeiro.
+
+## Regras de ritmo
+
+Decididas pelo Gabryel em 31/12/2026, para a campanha. O teste atual não as segue: ele repete rápido de propósito.
+
+- Surgir perto ou por trás é **raro**, mas possível. Nunca vira rotina.
+- O momento é sorteado, e o jogador não deve saber se quem apareceu é o falso ou o verdadeiro. Os dois se alternam, e juntos só muito raramente.
+- O falso deve aparecer na mesma proporção que o original, não mais.
+- Nada de surgir enquanto o jogador foge ou se esconde do verdadeiro.
+- Radar como o original: marca quando ele se move, não quando está parado.
+
+Como cumprir (sugestão): chance baixa a cada entrada na área, espera mínima entre aparições, teto por nível e a trava de perigo do [`RITMO.md`](RITMO.md). **Falta descobrir** com que frequência o original aparece. Isso se mede jogando com o verdadeiro; os níveis não trazem um número pronto que tenhamos achado.
+
+## Regras de som
+
+- **Volume:** ver a regra no `CLAUDE.md`. Medido neste PC: os sons originais dos nossos eventos ficam entre -35 e -26 LUFS. O `audio.ps1` ainda usa -20, que é alto demais para a regra; falta trocar e testar.
+- **Som de quem se move** (`passagem`, `perseguicao`): começa baixo, cresce quando ele chega perto e cai quando se afasta. Primeiro, tentar o som 3D preso ao Alien, deixando o jogo cuidar da distância. Só se não funcionar, gravar a subida e a descida no arquivo.
+- **Doppler:** fica para outro mod, em que ele corra acelerado.
 
 Banheiros contam como sala pequena. Dentro do duto, o jogador não tem para onde fugir: usar só som por enquanto.
 

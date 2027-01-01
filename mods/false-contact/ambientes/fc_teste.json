@@ -1,0 +1,53 @@
+{
+  "nome": "FC_TESTE",
+  "origem": "PRODUCTION/SCI_HOSPITALLOWER",
+  "som": {"evento": "play_alien_attack_lower_pre_movement", "arquivo": "FC_DEXTER.wav"},
+  "parametros": [
+    {
+      "porque": "Comeco do teste fora da area da cena, olhando para o saguao",
+      "composite": "LEVEL_Composites\\SCI_HospitalLower\\MISSIONS_HospitalLower",
+      "entity": "Spawn_FromSciHub",
+      "parameters": {"position": {"position": [78.4, 0.52, -46.1], "rotation": [0, -90, 0]}}
+    },
+    {
+      "porque": "Bateria da lanterna quase nao gasta (o original e 120 s)",
+      "composite": "Required_Assets\\Player_Torch_Light",
+      "entity": "Battery_life_SECONDS",
+      "parameters": {"initial_value": 100000.0}
+    }
+  ],
+  "pecas": [
+    {
+      "path": "FalseContact\\FT_Lanterna_Teste",
+      "page": "So para o nivel de teste",
+      "entities": [
+        {"ref": "FT_Inicio", "function": "ThinkOnce", "name": "FT_Inicio"},
+        {"ref": "FT_Espera", "function": "TriggerDelay", "name": "FT_Espera", "parameters": {"Sec": 4}},
+        {"ref": "FT_Bateria", "function": "GlobalEvent", "name": "FT_Bateria", "parameters": {"EventName": "DEBUG_Torch"}}
+      ],
+      "links": [
+        {"from": "FT_Inicio", "param": "on_think", "to": "FT_Espera", "to_param": "trigger"},
+        {"from": "FT_Espera", "param": "delayed_trigger", "to": "FT_Bateria", "to_param": "trigger"}
+      ],
+      "position": [62, 0.5, -46]
+    },
+    {
+      "path": "FalseContact\\FT_Volta_Teste",
+      "page": "So para o nivel de teste",
+      "entities": [
+        {"ref": "FT_Inicio", "function": "ThinkOnce", "name": "FT_Inicio"},
+        {"ref": "FT_Espera", "function": "TriggerDelay", "name": "FT_Espera", "parameters": {"Sec": 8}},
+        {"ref": "FT_Lugar", "function": "PositionMarker", "name": "FT_Lugar", "position": [0, 0, 0], "rotation": [0, -90, 0]},
+        {"ref": "FT_Salva", "function": "Checkpoint", "name": "FT_Salva", "parameters": {"section": "FC_TESTE_Volta", "is_first_checkpoint": false}},
+        {"ref": "FT_Voltou", "function": "CheckpointRestoredNotify", "name": "FT_Voltou"}
+      ],
+      "links": [
+        {"from": "FT_Inicio", "param": "on_think", "to": "FT_Espera", "to_param": "trigger"},
+        {"from": "FT_Espera", "param": "delayed_trigger", "to": "FT_Salva", "to_param": "trigger"},
+        {"from": "FT_Salva", "param": "player_spawn_position", "to": "FT_Lugar", "to_param": "reference"}
+      ],
+      "position": [78.4, 0.52, -46.1]
+    }
+  ],
+  "cenas": [{"arquivo": "../cenas/duvida.json", "position": [64.5, 0.5, -46]}]
+}

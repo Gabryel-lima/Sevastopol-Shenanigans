@@ -85,7 +85,7 @@ Antes de ir para a campanha: esperas bem mais longas, limite por nível e a trav
 
 Nome dado pelo Gabryel. Junta a surpresa nas costas, a música do Dexter e a dúvida entre sumir e atacar. Ambiente de teste: [`ambientes/fc_teste.json`](ambientes/fc_teste.json).
 
-Pedido do Gabryel em 31/12/2026. Substitui a regra de que o falso nunca mata. Grafo: [`cenas/duvida.json`](cenas/duvida.json), que já inclui a surpresa nas costas. **Testado em parte:** ele surge e a música toca. Falta ver se mata.
+Pedido do Gabryel em 31/12/2026. Substitui a regra de que o falso nunca mata. Grafo: [`cenas/duvida.json`](cenas/duvida.json), que já inclui a surpresa nas costas. **Testado no jogo pelo Gabryel em 31/12/2026:** surge, toca, corre 10 s depois de visto e mata.
 
 Quando o jogador o vê:
 
@@ -98,8 +98,10 @@ Quando o jogador o vê:
 Depois de 20 s de caçada, ele some assim que estiver a mais de 6 m do jogador. As chances são um ponto de partida, para ajustar jogando. **Decidido pelo Gabryel:** os 10 s antes de correr ficam, e nesta cena ele some de repente, como fantasma.
 
 - **Confirmado nos níveis originais:** `NPC_ForceCombatTarget` com o jogador como alvo é usado em um Alien de cena no `SCI_HOSPITALUPPER`.
-- **Hipótese:** que soltar os comandos (`CMD_Idle`, `NEVER_AGGRESSIVE`, aliança) devolva a caçada normal. Nenhum nível original volta um Alien para a aliança `ALIEN` desse jeito.
-- **Hipótese:** o que acontece depois da morte na `FC_TESTE`, que não tem ponto de salvamento.
+- **Confirmado no jogo:** soltar os comandos (`CMD_Idle`, `NEVER_AGGRESSIVE`, aliança) devolve a caçada. Nas duas mortes registradas, o jogador morreu cerca de 6 s depois da ordem de ataque.
+- **Confirmado no jogo:** com um `Checkpoint` no começo da `FC_TESTE`, a morte devolve o jogador ao saguão sem nenhum Alien, mesmo com a gravação de saves bloqueada.
+- **Corrigido, falta conferir:** depois da volta surgiram 2 juntos, porque os 10 pontos pediram sorteio ao mesmo tempo. A `FR_Vez` agora deixa passar um sorteio por vez.
+- **Sem teste:** o radar e a convivência com o Alien verdadeiro.
 
 **Teste de 31/12/2026:** na primeira tentativa o Alien não apareceu. O jogador começava dentro da `FR_Zona`, e a caixa só dispara quando alguém entra nela. Confirmado no jogo: sair e voltar iniciou o sorteio. O começo do teste foi para fora da área (`[78.4, 0.52, -46.1]`), a zona ficou menor e a espera caiu para 3, 6 ou 9 s. Para a campanha, falta cobrir quem carrega o jogo já dentro da área.
 

@@ -47,6 +47,52 @@
         {"from": "FT_Salva", "param": "player_spawn_position", "to": "FT_Lugar", "to_param": "reference"}
       ],
       "position": [78.4, 0.52, -46.1]
+    },
+    {
+      "path": "FalseContact\\FT_Radar_Teste",
+      "page": "So para o nivel de teste",
+      "entities": [
+        {
+          "ref": "FT_Inicio",
+          "function": "ThinkOnce",
+          "name": "FT_Inicio"
+        },
+        {
+          "ref": "FT_Espera",
+          "function": "TriggerDelay",
+          "name": "FT_Espera",
+          "parameters": {
+            "Sec": 5
+          }
+        },
+        {
+          "ref": "FT_Radar",
+          "function": "WEAPON_GiveToPlayer",
+          "name": "FT_Radar",
+          "parameters": {
+            "weapon": "MOTION_TRACKER_SLOT"
+          }
+        }
+      ],
+      "links": [
+        {
+          "from": "FT_Inicio",
+          "param": "on_think",
+          "to": "FT_Espera",
+          "to_param": "trigger"
+        },
+        {
+          "from": "FT_Espera",
+          "param": "delayed_trigger",
+          "to": "FT_Radar",
+          "to_param": "trigger"
+        }
+      ],
+      "position": [
+        62,
+        0.5,
+        -46
+      ]
     }
   ],
   "cenas": [{"arquivo": "../cenas/duvida.json", "position": [64.5, 0.5, -46]}]

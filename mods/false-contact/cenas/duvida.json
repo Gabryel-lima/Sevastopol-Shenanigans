@@ -405,7 +405,8 @@
     {"ref": "P10_Caca", "function": "TriggerDelay", "name": "P10_Caca", "parameters": {"Sec": 20}},
     {"ref": "P10_Espera", "function": "TriggerDelay", "name": "P10_Espera", "parameters": {"Sec": 3}},
     {"ref": "P10_Quem", "function": "TriggerBindCharacter", "name": "P10_Quem"},
-    {"ref": "P10_Distancia", "function": "CHR_IsWithinRange", "name": "P10_Distancia", "parameters": {"Radius": 6.0, "Range_test_shape": "SPHERE"}}
+    {"ref": "P10_Distancia", "function": "CHR_IsWithinRange", "name": "P10_Distancia", "parameters": {"Radius": 6.0, "Range_test_shape": "SPHERE"}},
+    {"ref": "FR_Vez", "function": "LogicOnce", "name": "FR_Vez"}
   ],
   "links": [
     {"from": "FR_Zona", "param": "on_entered", "to": "FR_NaZona", "to_param": "set_true"},
@@ -414,21 +415,17 @@
     {"from": "FR_Zona", "param": "on_exited", "to": "FR_Curto", "to_param": "abort"},
     {"from": "FR_Zona", "param": "on_exited", "to": "FR_Medio", "to_param": "abort"},
     {"from": "FR_Zona", "param": "on_exited", "to": "FR_Longo", "to_param": "abort"},
-    {"from": "FR_Zona", "param": "on_exited", "to": "FR_DeNovo", "to_param": "abort"},
     {"from": "FR_Tempo", "param": "Random_1", "to": "FR_Curto", "to_param": "trigger"},
     {"from": "FR_Tempo", "param": "Random_2", "to": "FR_Medio", "to_param": "trigger"},
     {"from": "FR_Tempo", "param": "Random_3", "to": "FR_Longo", "to_param": "trigger"},
     {"from": "FR_Curto", "param": "delayed_trigger", "to": "FR_G_Zona", "to_param": "trigger"},
     {"from": "FR_Medio", "param": "delayed_trigger", "to": "FR_G_Zona", "to_param": "trigger"},
     {"from": "FR_Longo", "param": "delayed_trigger", "to": "FR_G_Zona", "to_param": "trigger"},
-    {"from": "FR_DeNovo", "param": "delayed_trigger", "to": "FR_G_Zona", "to_param": "trigger"},
     {"from": "FR_G_Zona", "param": "allow", "to": "FR_NaZona", "to_param": "reference"},
     {"from": "FR_G_Zona", "param": "on_allowed", "to": "FR_G_Livre", "to_param": "trigger"},
     {"from": "FR_G_Livre", "param": "allow", "to": "FR_Ocupado", "to_param": "reference"},
-    {"from": "FR_G_Livre", "param": "on_disallowed", "to": "FR_Sorteio", "to_param": "trigger"},
     {"from": "FR_Sorteio", "param": "Random_1", "to": "FR_SorteioA", "to_param": "trigger"},
     {"from": "FR_Sorteio", "param": "Random_2", "to": "FR_SorteioB", "to_param": "trigger"},
-    {"from": "FR_G_Livre", "param": "on_disallowed", "to": "FR_DeNovo", "to_param": "trigger"},
     {"from": "P01_G_Tela", "param": "on_disallowed", "to": "FR_Ocupado", "to_param": "set_true"},
     {"from": "FR_Zona", "param": "on_entered", "to": "P01_EstaNaTela", "to_param": "set_false"},
     {"from": "FR_Zona", "param": "on_entered", "to": "P01_NaTela", "to_param": "start"},
@@ -1298,6 +1295,11 @@
     {"from": "P10_Alien", "param": "despawned", "to": "P10_UmAtaque", "to_param": "reset"},
     {"from": "P10_Alien", "param": "despawned", "to": "P10_Corre", "to_param": "abort"},
     {"from": "P10_Alien", "param": "despawned", "to": "P10_Caca", "to_param": "abort"},
-    {"from": "P10_Alien", "param": "despawned", "to": "P10_Espera", "to_param": "abort"}
+    {"from": "P10_Alien", "param": "despawned", "to": "P10_Espera", "to_param": "abort"},
+    {"from": "FR_G_Livre", "param": "on_disallowed", "to": "FR_Vez", "to_param": "trigger"},
+    {"from": "FR_Vez", "param": "on_success", "to": "FR_Sorteio", "to_param": "trigger"},
+    {"from": "FR_Vez", "param": "on_success", "to": "FR_DeNovo", "to_param": "trigger"},
+    {"from": "FR_DeNovo", "param": "delayed_trigger", "to": "FR_Vez", "to_param": "reset"},
+    {"from": "FR_Vez", "param": "reseted", "to": "FR_G_Zona", "to_param": "trigger"}
   ]
 }

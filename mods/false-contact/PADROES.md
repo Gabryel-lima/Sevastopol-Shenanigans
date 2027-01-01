@@ -83,7 +83,7 @@ Antes de ir para a campanha: esperas bem mais longas, limite por nível e a trav
 
 ## Dúvida: ele pode atacar
 
-Pedido do Gabryel em 31/12/2026. Substitui a regra de que o falso nunca mata. Grafos: [`cenas/duvida-ponto.json`](cenas/duvida-ponto.json) e [`cenas/duvida.json`](cenas/duvida.json), por cima da surpresa nas costas. **Ainda não testado no jogo.**
+Pedido do Gabryel em 31/12/2026. Substitui a regra de que o falso nunca mata. Grafo: [`cenas/duvida.json`](cenas/duvida.json), que já inclui a surpresa nas costas. **Testado em parte:** ele surge e a música toca. Falta ver se mata.
 
 Quando o jogador o vê:
 
@@ -100,6 +100,13 @@ Depois de 20 s de caçada, ele some assim que estiver a mais de 6 m do jogador. 
 - **Hipótese:** o que acontece depois da morte na `FC_TESTE`, que não tem ponto de salvamento.
 
 **Teste de 31/12/2026:** na primeira tentativa o Alien não apareceu. O jogador começava dentro da `FR_Zona`, e a caixa só dispara quando alguém entra nela. Confirmado no jogo: sair e voltar iniciou o sorteio. O começo do teste foi para fora da área (`[78.4, 0.52, -46.1]`), a zona ficou menor e a espera caiu para 3, 6 ou 9 s. Para a campanha, falta cobrir quem carrega o jogo já dentro da área.
+
+O que mais saiu desses testes:
+
+- `TriggerWeightedRandom` com os 10 pesos acima de zero não escolheu nada. Dividido em grupos de 5, escolheu. Os níveis originais nunca usam mais de 5 pesos acima de zero.
+- Os pinos de saída `Surgiu` e `Falhou` do ponto não chegaram à cena de cima, e `Acabou` chegou. A causa não foi achada. Sem eles, a trava de um por vez falhou e surgiram até 4 Aliens juntos. A cena agora é uma peça só, sem esses pinos.
+- A ordem de ataque disparou 14 vezes em uma partida, mas com a proteção contra morte ligada. Não prova que ele mata.
+- A lanterna começa descarregada quando se abre o nível direto. Só na `FC_TESTE`, o evento `DEBUG_Torch` põe uma bateria 4 s depois do começo, e `Battery_life_SECONDS` foi para 100000.
 
 ## Regras de ritmo
 

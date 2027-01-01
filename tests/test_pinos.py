@@ -7,6 +7,10 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parent.parent / "mods/false-contact"
 GRAFOS = {str(f.relative_to(MOD)): json.loads(f.read_text("utf-8")) for f in [MOD / "ritmo.json", MOD / "cenas/passagem.json"]}
+# Cenas do laboratório: só os nomes são conferidos, porque ainda não entram no ritmo nem no audio/cenas.json
+LAB = {f"cenas/{n}.json": json.loads((MOD / f"cenas/{n}.json").read_text("utf-8")) for n in ("observador", "surpresa-ponto", "surpresa", "duvida")}
+LAB |= {p["path"]: p for p in json.loads((MOD / "ambientes/fc_teste.json").read_text("utf-8"))["pecas"]}
+TODOS = {**GRAFOS, **LAB}
 LIGAR = json.loads((MOD / "cenas/ligar-passagem.json").read_text("utf-8"))
 CENAS = json.loads((MOD / "audio/cenas.json").read_text("utf-8"))
 INFO = Path(os.environ["CATHODELIB"]) / "CathodeLib/Resources/info.dat" if os.environ.get("CATHODELIB") else None
@@ -92,7 +96,7 @@ class NaTabela(unittest.TestCase):
             if tipo == VETOR: return isinstance(v, list) and len(v) == 3
             if tipo == ENUM: return v in self.t.enums.get(enum, ())
             return isinstance(v, str) and (tipo in TEXTO or tipo == ENUM_TEXTO)
-        for nome, g in GRAFOS.items():
+        for nome, g in TODOS.items():
             for e in g["entities"]:
                 if "function" not in e: continue
                 pinos = self.t.pinos(e["function"])
@@ -102,7 +106,7 @@ class NaTabela(unittest.TestCase):
 
     def test_links(self):
         """Evento sai de um evento e entra em um método; dado sai de quem usa o valor e aponta para uma referência."""
-        for nome, g in GRAFOS.items():
+        for nome, g in TODOS.items():
             tipo = {e["ref"]: e for e in g["entities"]}
             for l in g["links"]:
                 with self.subTest(grafo=nome, link=l):
@@ -125,7 +129,7 @@ class NaTabela(unittest.TestCase):
 
 class SemTabela(unittest.TestCase):
     def test_refs_e_variaveis(self):
-        for nome, g in GRAFOS.items():
+        for nome, g in TODOS.items():
             refs = {e["ref"]: e for e in g["entities"]}; self.assertEqual(len(refs), len(g["entities"]), nome)
             self.assertEqual(len({json.dumps(l, sort_keys=True) for l in g["links"]}), len(g["links"]), "link repetido")
             for l in g["links"]:

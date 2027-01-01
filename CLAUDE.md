@@ -12,6 +12,9 @@ Ler `ROTEIRO.md` primeiro: decisões, próximo passo e perguntas em aberto. Depo
 - Não inventar entidades, pinos ou caminhos: conferir na documentação (opencage.co.uk/docs) ou no código do OpenCAGE/CathodeLib. Separar o que foi confirmado do que é suposição.
 - Não abrir nem salvar níveis no OpenCAGE com o jogo usando os mesmos arquivos.
 - O repositório é público: nada de arquivos do jogo, inclusive dentro de `.omp`. Exceção para áudio: o Gabryel autorizou versionar aqui os áudios de meme que ele escolheu (31/12/2026), sabendo que o repositório é público. Não incluir gravação pessoal ou privada.
+- Todo áudio é nivelado antes de entrar no jogo (regra do Gabryel, 31/12/2026): mesmo volume percebido (LUFS) do som original que ele substitui, até 3 dB acima se for para se destacar, e pico máximo de -3 dBFS. Áudio que já vem estourado é abaixado, nunca aumentado. O volume das opções do jogo deve agir por cima, porque o evento continua o mesmo; falta confirmar no jogo.
+- Todo ambiente de teste é versionado como receita em `mods/false-contact/ambientes/` (regra do Gabryel, 31/12/2026): parâmetros, peças e script que o recria, nunca os arquivos do jogo. Mudou o nível de teste, atualizar a receita no mesmo commit e rodar `montar.py conferir`. Manter também a cópia local no PC.
+- Nos ambientes de teste de encontro com o Alien, a bateria da lanterna fica sempre cheia e o radar sempre disponível, mesmo com vários eventos no mesmo mapa (regra do Gabryel, 31/12/2026).
 - Pedir ao usuário uma ação manual por vez.
 - Git: uma única branch por sessão e um único PR para a `main`.
 - Merge na `main` sem pedir, depois de revisar o diff e passar os testes (autorizado pelo Gabryel em 30/12/2026). Não fazer merge com teste falhando, arquivo do jogo ou gravação pessoal. A documentação precisa dizer o que não foi testado no jogo.

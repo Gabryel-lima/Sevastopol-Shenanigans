@@ -15,7 +15,7 @@ Distâncias são pontos de partida: **perto** 2 a 6 m, **médio** 6 a 15 m, **lo
 | `passagem` | Cruza o corredor à frente | Médio | Vê correr de um lado ao outro e sumir | Testes do `CENAS.md` |
 | `duto` | Saída de duto | Médio | Ele se revela e foge | Nome da animação |
 | `atras` | Atrás, jogador de costas | Perto a médio | Som e ponto; ao virar, não há nada | Grafo |
-| `perseguicao` | Corre por trás e desiste | De longe até perto | Passos e som se aproximando | Provar antes que ele não mata |
+| `perseguicao` | Corre por trás e desiste | De longe até perto | Passos e som se aproximando | Ele pode matar às vezes (regra de 31/12/2026) |
 | `falso-ataque/bote`, `/fuga` | À frente, colado | Perto | Bote falso e fuga | Animação, e a mesma prova |
 | `fantasma` | Surge parado à frente e some | Médio | Um vislumbre de 1 a 2 s | Ver "Fantasma" |
 | `elevador` | Entra e desce | Médio | Piada visual | Se ele anda no elevador |
@@ -51,6 +51,8 @@ Entre dois encontros há silêncio, e parte dos contatos falsos nunca tem piada.
 Por isso não é preciso criar uma cópia do jogador. Existe um `NPC_FakeSense`, que faz um personagem perceber algo em outro lugar, mas ele levaria o falso a caçar, que é o risco a evitar. Passar longe, ou vir por trás e passar direto, é escolher os pontos A e B.
 
 ### Igual ao original, mas sem matar
+
+> Mudou em 31/12/2026: o falso agora pode atacar e matar às vezes. Ver "Evento Dexter" em [`PADROES.md`](PADROES.md). O texto abaixo fica como registro e vale para as cenas em que ele só finge.
 
 A ideia do Gabryel: a mesma criatura, com o comportamento mudado. Ele finge o ataque e desiste antes da morte.
 

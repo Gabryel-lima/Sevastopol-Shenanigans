@@ -1,11 +1,11 @@
 # Roteiro: por onde continuar
 
-Fechado no Linux em 31/12/2026. Ler isto primeiro ao voltar para o Windows. **Nada do falso Alien visível rodou no jogo ainda.**
+Ler isto primeiro. **Atualizado em 01/01/2027:** o evento Dexter (falso Alien visível) já rodou no jogo, na cópia de teste `FC_TESTE`. A continuação está em [`PROXIMOS.md`](mods/false-contact/PROXIMOS.md), que substitui a ordem de testes do passo 4 abaixo.
 
 ## O que já está decidido
 
-- O falso Alien é a mesma criatura, com outro comportamento: confunde, assusta, faz graça e **nunca mata**. Ele pode fingir que vai matar e desistir.
-- Primeiro ele segue um roteiro (corre de A até B, finge o bote, foge). IA própria só depois de provar que não mata.
+- O falso Alien é a mesma criatura, com outro comportamento: confunde, assusta, faz graça e **quase sempre só assusta**. Ele pode fingir que vai matar e desistir, e às vezes ataca de verdade. O Gabryel mudou a regra antiga ("nunca mata") em 31/12/2026, para o jogador nunca ter certeza.
+- Primeiro ele segue um roteiro (corre de A até B, finge o bote, foge). Na cena da dúvida, ele volta a usar a IA do jogo quando ataca.
 - Não é preciso criar uma cópia do jogador para ele correr.
 - No radar, falso e verdadeiro podem aparecer juntos ou separados. O falso não some quando o verdadeiro começa a caçar; o jogador pode morrer por confiar no ponto errado, e isso é aceito.
 - O verdadeiro não pode se aproveitar do falso bote: ele fica longe enquanto a cena roda.
@@ -49,6 +49,8 @@ Nenhuma trava os testes 1 a 3. Sem resposta, vale a sugestão.
 | Arquivo | Conteúdo |
 |---|---|
 | [`ENCONTROS.md`](mods/false-contact/ENCONTROS.md) | Situações, sequência, comportamento, radar e testes |
+| [`PROXIMOS.md`](mods/false-contact/PROXIMOS.md) | Próximos testes, em ordem, e pendências |
+| [`PADROES.md`](mods/false-contact/PADROES.md) | Situações que se repetem, a ideia para cada uma e o ambiente de teste |
 | [`CENAS.md`](mods/false-contact/CENAS.md) | A cena `passagem`, com montagem e proteções |
 | [`RITMO.md`](mods/false-contact/RITMO.md) | Quando um contato falso acontece |
 | [`MONTAGEM.md`](mods/false-contact/MONTAGEM.md) | O que está gravado no nível e o que já foi testado |

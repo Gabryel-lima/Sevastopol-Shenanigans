@@ -15,7 +15,6 @@ Preencha a situação de cada som (pastas do ENCONTROS.md). Para usar um trecho:
 | senora-su-hijo-esta-viendo-nopooorrrr.mp3 | 2.8 | |  |
 | undertakers-bell_2UwFCIe.mp3 | 4.2 | |  |
 | ai-chaves_xmlpPuf.mp3 | 5.1 | |  |
-| aaaaaaaaaa-grito.mp3 | 7.6 | |  |
 | ai-meu-uc.mp3 | 8.1 | |  |
 | helicopter-helicopter-parakofer-parakofer.mp3 | 10.1 | |  |
 | dexter-meme.mp3 | 10.7 | |  |

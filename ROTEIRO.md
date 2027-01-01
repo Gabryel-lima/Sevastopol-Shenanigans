@@ -1,6 +1,6 @@
 # Roteiro: por onde continuar
 
-Fechado no Linux em 31/12/2026. Ler isto primeiro ao voltar para o Windows. **Nada do falso Alien visível rodou no jogo ainda.**
+Ler isto primeiro. **Atualizado em 01/01/2027:** o evento Dexter (falso Alien visível) já rodou no jogo, na cópia de teste `FC_TESTE`. A continuação está em [`PROXIMOS.md`](mods/false-contact/PROXIMOS.md), que substitui a ordem de testes do passo 4 abaixo.
 
 ## O que já está decidido
 
@@ -49,6 +49,7 @@ Nenhuma trava os testes 1 a 3. Sem resposta, vale a sugestão.
 | Arquivo | Conteúdo |
 |---|---|
 | [`ENCONTROS.md`](mods/false-contact/ENCONTROS.md) | Situações, sequência, comportamento, radar e testes |
+| [`PROXIMOS.md`](mods/false-contact/PROXIMOS.md) | Próximos testes, em ordem, e pendências |
 | [`PADROES.md`](mods/false-contact/PADROES.md) | Situações que se repetem, a ideia para cada uma e o ambiente de teste |
 | [`CENAS.md`](mods/false-contact/CENAS.md) | A cena `passagem`, com montagem e proteções |
 | [`RITMO.md`](mods/false-contact/RITMO.md) | Quando um contato falso acontece |

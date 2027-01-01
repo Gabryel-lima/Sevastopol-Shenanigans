@@ -22,4 +22,3 @@ Situação em 01/01/2027. Evento Dexter fechado no laboratório; falta só rever
 ## Resposta do Gabryel
 
 - Na passagem do corredor, ele também pode atacar, ou só passa?
-- O arquivo `aaaaaaaaaa-grito.mp3` sumiu da pasta `_para-ouvir` no PC. Foi de propósito?

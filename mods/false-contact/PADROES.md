@@ -100,7 +100,7 @@ Depois de 20 s de caçada, ele some assim que estiver a mais de 6 m do jogador. 
 - **Confirmado nos níveis originais:** `NPC_ForceCombatTarget` com o jogador como alvo é usado em um Alien de cena no `SCI_HOSPITALUPPER`.
 - **Confirmado no jogo:** soltar os comandos (`CMD_Idle`, `NEVER_AGGRESSIVE`, aliança) devolve a caçada. Nas duas mortes registradas, o jogador morreu cerca de 6 s depois da ordem de ataque.
 - **Confirmado no jogo:** com um `Checkpoint` no começo da `FC_TESTE`, a morte devolve o jogador ao saguão sem nenhum Alien, mesmo com a gravação de saves bloqueada.
-- **Corrigido, falta conferir:** depois da volta surgiram 2 juntos, porque os 10 pontos pediram sorteio ao mesmo tempo. A `FR_Vez` agora deixa passar um sorteio por vez.
+- **Confirmado no jogo:** um só por vez, também depois da morte (5 aparições, nunca 2 juntas). Antes surgiam 2 na volta, porque os 10 pontos pediam sorteio ao mesmo tempo; a `FR_Vez` deixa passar um sorteio por vez.
 - **Sem teste:** o radar e a convivência com o Alien verdadeiro.
 
 **Teste de 31/12/2026:** na primeira tentativa o Alien não apareceu. O jogador começava dentro da `FR_Zona`, e a caixa só dispara quando alguém entra nela. Confirmado no jogo: sair e voltar iniciou o sorteio. O começo do teste foi para fora da área (`[78.4, 0.52, -46.1]`), a zona ficou menor e a espera caiu para 3, 6 ou 9 s. Para a campanha, falta cobrir quem carrega o jogo já dentro da área.

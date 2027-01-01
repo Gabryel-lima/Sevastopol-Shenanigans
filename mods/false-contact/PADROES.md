@@ -99,6 +99,8 @@ Depois de 20 s de caçada, ele some assim que estiver a mais de 6 m do jogador. 
 - **Hipótese:** que soltar os comandos (`CMD_Idle`, `NEVER_AGGRESSIVE`, aliança) devolva a caçada normal. Nenhum nível original volta um Alien para a aliança `ALIEN` desse jeito.
 - **Hipótese:** o que acontece depois da morte na `FC_TESTE`, que não tem ponto de salvamento.
 
+**Teste de 31/12/2026:** na primeira tentativa o Alien não apareceu. O jogador começava dentro da `FR_Zona`, e a caixa só dispara quando alguém entra nela. Confirmado no jogo: sair e voltar iniciou o sorteio. O começo do teste foi para fora da área (`[78.4, 0.52, -46.1]`), a zona ficou menor e a espera caiu para 3, 6 ou 9 s. Para a campanha, falta cobrir quem carrega o jogo já dentro da área.
+
 ## Regras de ritmo
 
 Decididas pelo Gabryel em 31/12/2026, para a campanha. O teste atual não as segue: ele repete rápido de propósito.

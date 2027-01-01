@@ -62,7 +62,7 @@ As perguntas sem resposta usam a sugestão. Nenhuma trava o teste 1.
 
 O padrão 9 é o que já está montado, e o ponto dele já apareceu no radar. É a reserva certa porque não precisa de espaço, de caminho livre nem do Alien.
 
-**O que é hipótese nos outros, fora o 2b:** que o falso Alien apareça, corra e suma sob comando (teste 2) e que ele nunca mate (teste 3). No padrão 5, também que ele ande no elevador. No 3, o nome da animação de descer. No 4, que o jogador escondido possa disparar a cena.
+**O que é hipótese nos outros, fora o 2b e o 2c:** que o falso Alien corra de um ponto a outro sob comando (teste 2). Atacar e matar já foi confirmado no evento Dexter. No padrão 5, também que ele ande no elevador. No 3, o nome da animação de descer. No 4, que o jogador escondido possa disparar a cena.
 
 ## Surgir nas costas
 
@@ -95,7 +95,7 @@ Quando o jogador o vê:
 | Final, 10 a 12 s depois | 50% corre atrás do jogador, 50% some |
 | Jogador a 3 m | 50% de bote na hora, a cada vez que ele entra nessa distância |
 
-Depois de 20 s de caçada, ele some assim que estiver a mais de 6 m do jogador. As chances são um ponto de partida, para ajustar jogando. **Decidido pelo Gabryel:** os 10 s antes de correr ficam, e nesta cena ele some de repente, como fantasma.
+Depois de 40 s de caçada, ele some assim que estiver a mais de 6 m do jogador. Eram 20 s; o Gabryel pediu 20 s a mais depois de jogar, e **os 40 s ainda não foram testados**. As chances são um ponto de partida, para ajustar jogando. **Decidido pelo Gabryel:** os 10 s antes de correr ficam, e nesta cena ele some de repente, como fantasma.
 
 - **Confirmado nos níveis originais:** `NPC_ForceCombatTarget` com o jogador como alvo é usado em um Alien de cena no `SCI_HOSPITALUPPER`.
 - **Confirmado no jogo:** soltar os comandos (`CMD_Idle`, `NEVER_AGGRESSIVE`, aliança) devolve a caçada. Nas duas mortes registradas, o jogador morreu cerca de 6 s depois da ordem de ataque.

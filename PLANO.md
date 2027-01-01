@@ -56,7 +56,7 @@ posição do ping: MotionTrackerPing.FakePosition
 | Áudio 3D | Herdado do som de referência | Baixo/Médio | Ouvir de 3 distâncias e 2 lados |
 | Gatilho e repetição | Entidades documentadas | Baixo | Entrar, sair e reentrar |
 | Pesos aleatórios | `TriggerWeightedRandom` | Baixo | Só após a V0.1 |
-| Aparição visual | O jogo já cria Aliens de cena; desenho em `mods/false-contact/CENAS.md` | Médio: não matar é hipótese | Cena `passagem` |
+| Aparição visual | O jogo já cria Aliens de cena; desenho em `mods/false-contact/CENAS.md` | Médio: aparecer, sumir e matar confirmados no evento Dexter; correr de um ponto a outro é hipótese | Cena `passagem` |
 | Doppler dinâmico | Nenhuma | Alto | Adiado |
 
 ## 5. Fases

@@ -4,8 +4,8 @@ Fechado no Linux em 31/12/2026. Ler isto primeiro ao voltar para o Windows. **Na
 
 ## O que já está decidido
 
-- O falso Alien é a mesma criatura, com outro comportamento: confunde, assusta, faz graça e **nunca mata**. Ele pode fingir que vai matar e desistir.
-- Primeiro ele segue um roteiro (corre de A até B, finge o bote, foge). IA própria só depois de provar que não mata.
+- O falso Alien é a mesma criatura, com outro comportamento: confunde, assusta, faz graça e **quase sempre só assusta**. Ele pode fingir que vai matar e desistir, e às vezes ataca de verdade. O Gabryel mudou a regra antiga ("nunca mata") em 31/12/2026, para o jogador nunca ter certeza.
+- Primeiro ele segue um roteiro (corre de A até B, finge o bote, foge). Na cena da dúvida, ele volta a usar a IA do jogo quando ataca.
 - Não é preciso criar uma cópia do jogador para ele correr.
 - No radar, falso e verdadeiro podem aparecer juntos ou separados. O falso não some quando o verdadeiro começa a caçar; o jogador pode morrer por confiar no ponto errado, e isso é aceito.
 - O verdadeiro não pode se aproveitar do falso bote: ele fica longe enquanto a cena roda.

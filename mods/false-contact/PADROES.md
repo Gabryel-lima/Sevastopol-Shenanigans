@@ -57,7 +57,7 @@ As perguntas sem resposta usam a sugestão. Nenhuma trava o teste 1.
 | 5 | **Elevador** | Entra e desce sem motivo | `elevador` | Peça `Internal_Lift` | O jogador vê a porta fechar ou só escuta? | Vê de longe |
 | 6 | **Área aberta** | Aparece parado ao longe e some | `fantasma` | Eco de sala grande | Ele some com o jogador olhando? | Some quando algo tapa a visão |
 | 7 | **Sala pequena ou média** | Contato logo atrás; ao virar, não há nada | `atras` | Eco de sala pequena ou média | O som toca antes ou depois de virar? | Antes, para fazer virar |
-| 8 | **Encontro de frente** | Bote falso e fuga | `falso-ataque/bote`, `/fuga` | À mão, em lugar com saída para ele | Ele encosta no jogador? | Não, até provar que ele não mata |
+| 8 | **Encontro de frente** | Bote falso e fuga | `falso-ataque/bote`, `/fuga` | À mão, em lugar com saída para ele | Ele encosta no jogador? | Ver a seção "Dúvida": ele pode atacar |
 | 9 | **Reserva: lugar sem padrão** | Só ponto no radar, com ou sem som. Nada aparece | `radar/plausivel`, `radar/absurdo` | Qualquer lugar | Na dúvida, piada ou silêncio? | Silêncio na maioria das vezes |
 
 O padrão 9 é o que já está montado, e o ponto dele já apareceu no radar. É a reserva certa porque não precisa de espaço, de caminho livre nem do Alien.
@@ -80,6 +80,24 @@ Grafos: [`cenas/surpresa-ponto.json`](cenas/surpresa-ponto.json) (um ponto) e [`
 | O verdadeiro | `CHR_IsWithinRange` mede a distância de um personagem ao jogador | Só surgir com ele longe. Não está no grafo, e a cópia não o tem presente |
 
 Antes de ir para a campanha: esperas bem mais longas, limite por nível e a trava do Alien verdadeiro.
+
+## Dúvida: ele pode atacar
+
+Pedido do Gabryel em 31/12/2026. Substitui a regra de que o falso nunca mata. Grafos: [`cenas/duvida-ponto.json`](cenas/duvida-ponto.json) e [`cenas/duvida.json`](cenas/duvida.json), por cima da surpresa nas costas. **Ainda não testado no jogo.**
+
+Quando o jogador o vê:
+
+| Sorteio | Resultado |
+|---|---|
+| Música | 75% toca, 25% silêncio |
+| Final, 10 a 12 s depois | 50% corre atrás do jogador, 50% some |
+| Jogador a 3 m | 50% de bote na hora, a cada vez que ele entra nessa distância |
+
+Depois de 20 s de caçada, ele some assim que estiver a mais de 6 m do jogador. As chances são um ponto de partida, para ajustar jogando.
+
+- **Confirmado nos níveis originais:** `NPC_ForceCombatTarget` com o jogador como alvo é usado em um Alien de cena no `SCI_HOSPITALUPPER`.
+- **Hipótese:** que soltar os comandos (`CMD_Idle`, `NEVER_AGGRESSIVE`, aliança) devolva a caçada normal. Nenhum nível original volta um Alien para a aliança `ALIEN` desse jeito.
+- **Hipótese:** o que acontece depois da morte na `FC_TESTE`, que não tem ponto de salvamento.
 
 ## Regras de ritmo
 

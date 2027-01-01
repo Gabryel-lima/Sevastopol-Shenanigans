@@ -49,6 +49,7 @@ Nenhuma trava os testes 1 a 3. Sem resposta, vale a sugestão.
 | Arquivo | Conteúdo |
 |---|---|
 | [`ENCONTROS.md`](mods/false-contact/ENCONTROS.md) | Situações, sequência, comportamento, radar e testes |
+| [`PADROES.md`](mods/false-contact/PADROES.md) | Situações que se repetem, a ideia para cada uma e o ambiente de teste |
 | [`CENAS.md`](mods/false-contact/CENAS.md) | A cena `passagem`, com montagem e proteções |
 | [`RITMO.md`](mods/false-contact/RITMO.md) | Quando um contato falso acontece |
 | [`MONTAGEM.md`](mods/false-contact/MONTAGEM.md) | O que está gravado no nível e o que já foi testado |

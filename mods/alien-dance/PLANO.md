@@ -4,7 +4,7 @@
 
 **Meta:** o Xenomorfo do jogo faz uma dança vinda de fora, dentro do Alien: Isolation.
 
-Escrito em 01/01/2027. Fontes: código do OpenCAGE (`b8c8ea9`) e do CathodeLib (`69ef3a8`), documentação oficial ([Animation Editor](https://opencage.co.uk/docs/animation-editor/), [Making Mods](https://opencage.co.uk/docs/making-mods/), [Animation Tree Editor](https://opencage.co.uk/docs/animation-tree-editor/)) e este repositório na `main` (`e084b82`). Fontes de animação e licenças são assunto de outro documento, `FONTES.md`, nesta pasta quando estiver pronto.
+Escrito em 01/01/2027. Fontes: código do OpenCAGE (`b8c8ea9`) e do CathodeLib (`69ef3a8`), documentação oficial ([Animation Editor](https://opencage.co.uk/docs/animation-editor/), [Making Mods](https://opencage.co.uk/docs/making-mods/), [Animation Tree Editor](https://opencage.co.uk/docs/animation-tree-editor/)) e este repositório na `main` (`e084b82`). Fontes de animação e licenças: [`FONTES.md`](FONTES.md).
 
 ## Resumo
 
@@ -77,7 +77,7 @@ Som sincronizado vem depois do 8. Há dois caminhos: disparar o som junto com o 
 
 ## Primeiro protótipo (testes 1 a 3)
 
-**Animação candidata:** "Orange justice", de Coldary, no Sketchfab, CC-BY 4.0. É a do exemplo da documentação, já importada no conjunto `ALIEN` com 196 quadros. Isso tira a dúvida sobre a adaptação, mas a documentação não diz que ela foi vista dançando no jogo. Conferir a licença na página antes de baixar; a coreografia em si pode ter direitos próprios, que a licença do arquivo não resolve.
+**Animação candidata:** `Dance_Loop`, da Universal Animation Library do Quaternius (CC0), já baixada e conferida; motivos, arquivo certo e cuidados em [`FONTES.md`](FONTES.md#primeiro-protótipo-dance_loop). Dura 1 s e emenda em si mesma, então o teste 3 usa `PlayCount` de 8 a 10. A "Orange justice" do exemplo da documentação (196 quadros no conjunto `ALIEN`) continua sendo a prova de que a adaptação funciona, mas parece extraída do Fortnite, e por isso não entra no mod.
 
 **Onde:** na `FC_TESTE`, fora da área do evento Dexter. É provisório: ela não entra no pacote do False Contact, e a cena sai no fim. Não criar nível novo antes do teste 3 passar (cada cópia pesa uns 730 MB).
 
@@ -90,7 +90,7 @@ Som sincronizado vem depois do 8. Há dois caminhos: disparar o som junto com o 
 5. `query_navmesh` para o lugar. `spawn_npc` com um Alien, `spawn_on_reset: false` e uma zona do jogador como gatilho. Copiar da cena [`observador`](../false-contact/cenas/observador.json) a aliança, a calma, a remoção aos 12 s e a remoção ao restaurar checkpoint.
 6. `play_character_animation`, com `start: on_spawn`, `override_ai: true` e `allow_interruption: false`. Primeiro com `dry_run`.
 7. Save & Build e jogar: **teste 1**.
-8. Fechar o jogo. `import_animation` com `set: ALIEN`, `name: ss_orange_justice`, `root: engine`, `dry_run: true`, `preview: true`: **teste 2**. Anotar ossos, quadros, duração e avisos.
+8. Fechar o jogo. `import_animation` com `set: ALIEN`, `name: ss_dance_loop`, `clip_index` do `Dance_Loop` (o arquivo tem vários clipes), `root: engine`, `dry_run: true`, `preview: true`: **teste 2**. Anotar ossos, quadros, duração e avisos.
 9. O mesmo sem `dry_run`. Trocar `Animation` no comando, Save & Build e jogar: **teste 3**. Gravar a tela.
 
 **Voltar atrás:** tirar a cena da `FC_TESTE`, rodar `remove_animation` (recusa enquanto algo no nível aberto usa a animação) e `montar.py conferir`. Se algo ficar estranho, devolver o `ANIMATION.PAK` copiado; em último caso, o "Verify" da Epic, que desfaz todos os mods. Enquanto a animação estiver importada, não rodar `mod install` nem `uninstall`: eles podem parar por causa da mudança ainda não empacotada.

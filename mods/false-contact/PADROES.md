@@ -85,13 +85,14 @@ Antes de ir para a campanha: esperas bem mais longas, limite por nível e a trav
 
 Decididas pelo Gabryel em 31/12/2026, para a campanha. O teste atual não as segue: ele repete rápido de propósito.
 
-- Surgir perto ou por trás é **raro**, mas possível. Nunca vira rotina.
-- O momento é sorteado, e o jogador não deve saber se quem apareceu é o falso ou o verdadeiro. Os dois se alternam, e juntos só muito raramente.
-- O falso deve aparecer na mesma proporção que o original, não mais.
+- Surgir **nas costas** é raro, mas possível. Nunca vira rotina.
+- As **outras situações** têm certa regularidade e alternam entre o falso, o verdadeiro e, às vezes, os dois.
+- O momento é sorteado, e o jogador não deve saber se quem apareceu é o falso ou o verdadeiro.
+- Fora a cena das costas, o falso aparece mais ou menos tanto quanto o original.
 - Nada de surgir enquanto o jogador foge ou se esconde do verdadeiro.
 - Radar como o original: marca quando ele se move, não quando está parado.
 
-Como cumprir (sugestão): chance baixa a cada entrada na área, espera mínima entre aparições, teto por nível e a trava de perigo do [`RITMO.md`](RITMO.md). **Falta descobrir** com que frequência o original aparece. Isso se mede jogando com o verdadeiro; os níveis não trazem um número pronto que tenhamos achado.
+Como cumprir (sugestão): para a cena das costas, chance baixa a cada entrada na área, espera mínima sorteada, para não virar um aviso, e teto por nível. Para todas, a trava de perigo do [`RITMO.md`](RITMO.md). **Falta descobrir** com que frequência o original aparece. Isso se mede jogando com o verdadeiro; os níveis não trazem um número pronto que tenhamos achado.
 
 ## Regras de som
 

@@ -114,7 +114,7 @@ O que mais saiu desses testes:
 
 ## Perseguição no corredor
 
-Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, nivelado em -24,5 LUFS). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`. **Dois testes em 02/01/2027: a fuga funcionou, a aproximação ainda não.**
+Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, em -13,6 LUFS com pico de -1 dBFS; em -24,5 LUFS o Gabryel achou baixo demais). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`. **Dois testes em 02/01/2027: a fuga funcionou, a aproximação ainda não.**
 
 O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 27,5`, ele nasce 18 m atrás, fora da câmera, e corre até a outra ponta com o áudio preso nele. A cena mede a distância a cada 0,25 s; a 2,2 m, espera 1 s e sorteia o final:
 
@@ -135,7 +135,7 @@ Na versão montada ele não ataca. **Decidido pelo Gabryel em 02/01/2027:** ele 
 
 **Medido no jogo em 02/01/2027, com ele correndo desde o início:** uns 7 m/s e cerca de 4 s entre o primeiro som e a chegada, com o jogador parado. É pouco para reagir. No final de ataque, ele seguiu o jogador pelas curvas; a partida parou antes de dar para ver se mata.
 
-**Versão seguinte, ainda não testada:** ele vem andando e dispara a 12 m do jogador ou depois de 5 s, o que vier primeiro. Alvo: pelo menos 6 s do primeiro som até encostar. Há 4 armários junto do corredor do laboratório, entre x 21 e 25.
+**Testado em 02/01/2027:** ele vem andando e dispara a 12 m do jogador ou depois de 5 s, o que vier primeiro. Alvo: pelo menos 6 s do primeiro som até encostar; no jogo deu 9,4 s e 8,5 s. Os dois finais funcionaram: matou uma vez, e na outra parou na frente e foi embora. Aberto: o ataque força o jogador como alvo, então se esconder provavelmente não salva. Há 4 armários junto do corredor do laboratório, entre x 21 e 25.
 
 Conta antiga, antes de medir a corrida: o áudio tem 15 s. A 3,6 m/s, ele correria uns 54 m, e o corredor tem 36 m. **Decidido pelo Gabryel em 02/01/2027:** não cortar o áudio. Primeiro testar com os 36 m. Se não couber, o áudio começa antes da corrida e esse tempo é descontado; ele nasce longe, o som toca e só depois ele corre.
 
@@ -177,7 +177,9 @@ Como cumprir (sugestão): para a cena das costas, chance baixa a cada entrada na
   1. `Sound.object_position` ligado ao Alien. Isso só dá a direção certa.
   2. Um evento cuja atenuação muda com a distância. A curva está no banco de som (objeto tipo 14) e deve ser lida antes de escolher o evento.
   - **Não serve:** `play_m11_alienattack01` e o evento do Dexter herdam a mesma curva plana, com volume fixo de 0 a 50 m. No Dexter funciona porque ele fica parado.
-  - **Em uso na perseguição:** `play_android_electrocuted`. Pela curva lida no banco, volume cheio até 1,7 m, silêncio aos 30 m e som mais abafado de longe. Falta ouvir no jogo.
+  - **Em uso na perseguição:** `play_android_electrocuted`. Pela curva lida no banco, volume cheio até 1,7 m, silêncio aos 30 m e som mais abafado de longe. Ouvido no jogo em 02/01/2027: baixo demais com o arquivo em -24,5 LUFS. Subiu 11 dB; falta ouvir de novo.
+  - Na fuga, o som continua tocando e some com a distância.
+- **Distância de referência:** regra do Gabryel. O áudio começa a ser ouvido à mesma distância dos passos do Alien. Lido no banco `ALIEN.BNK`: os passos (`play_alien_footstep`) vão até 35 m, caindo rápido nos primeiros 10 m, e os ruídos do corpo (`play_alien_foley_*`) até 15 m. São números dos dados, não medidos de ouvido. Os arquivos dos passos ficam perto de -19 LUFS.
 - **Doppler:** fica para outro mod, em que ele corra acelerado.
 
 Banheiros contam como sala pequena. Dentro do duto, o jogador não tem para onde fugir: usar só som por enquanto.

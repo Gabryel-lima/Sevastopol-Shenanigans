@@ -70,7 +70,6 @@
     {"from": "FP_Audio", "param": "object_position", "to": "FP_Alien", "to_param": "npc_reference"},
     {"from": "FP_Limite", "param": "delayed_trigger", "to": "FP_Chegou", "to_param": "trigger"},
     {"from": "FP_Chegou", "param": "on_success", "to": "FP_Limite", "to_param": "abort"},
-    {"from": "FP_Encosta", "param": "delayed_trigger", "to": "FP_Audio", "to_param": "stop"},
     {"from": "FP_Solta", "param": "characters", "to": "FP_Alien", "to_param": "npc_reference"},
     {"from": "FP_Solta", "param": "bound_trigger", "to": "FP_Retira", "to_param": "trigger"},
     {"from": "FP_Solta", "param": "bound_trigger", "to": "FP_Escondido", "to_param": "apply_start"},

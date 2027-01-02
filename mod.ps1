@@ -7,6 +7,7 @@
     mod status              Mostra jogo, OpenCAGE, backups e mods instalados. Não altera nada.
     mod backup              Copia AI.exe e saves para fora do jogo (-Level inclui um nível).
     mod restore -Item Exe   Devolve do backup: Exe, Saves ou Level (com -Level).
+    mod find                Procura o jogo de novo e mostra onde está. Não altera o jogo.
     mod install             Instala a versão mais nova de mods\<mod>\releases, substituindo a anterior.
     mod uninstall           Desativa e remove o mod; os outros mods continuam.
     mod update              git pull e depois install.
@@ -15,15 +16,22 @@
     install, uninstall e export usam o Mod Manager do OpenCAGE pelo OpenCAGE.MCP.exe:
     um mod de Alien fica dentro dos arquivos do nível, não basta copiar arquivos.
 
+    install, uninstall e update aceitam -Mod com um ou mais nomes, separados por vírgula,
+    ou 'todos'. Sem -Mod, e havendo mais de um mod, aparece uma lista para escolher.
+    O install.cmd da raiz abre essa lista; o de cada pasta de mod instala só aquele mod.
+
+.EXAMPLE
+    mod install -Mod false-contact,outro-mod
+
 .EXAMPLE
     mod backup -Level PRODUCTION\TECH_HUB
 #>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('help', 'setup', 'status', 'backup', 'restore', 'install', 'uninstall', 'update', 'export')]
+    [ValidateSet('help', 'setup', 'find', 'status', 'backup', 'restore', 'install', 'uninstall', 'update', 'export')]
     [string]$Command = 'help',
-    [string]$Mod = 'false-contact',
+    [string[]]$Mod,
     [string]$GamePath,
     [string]$OpenCagePath,
     [ValidateSet('Exe', 'Saves', 'Level')]
@@ -77,144 +85,20 @@ function Save-Config {
 
 # --- Localização ---
 
-function Resolve-AlienPath {
-    param([string]$Path)
-    if ([string]::IsNullOrWhiteSpace($Path)) { return $null }
-    $Path = $Path.Trim().Trim('"')
-    if ((Split-Path $Path -Leaf) -eq 'AI.exe') { $Path = Split-Path $Path -Parent }
-    if (-not (Test-Path -LiteralPath (Join-Path $Path 'AI.exe'))) { return $null }
-    if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $Path 'DATA') 'ENV'))) { return $null }
-    return (Get-Item -LiteralPath $Path).FullName
-}
-
-function Get-SteamLibraries {
-    $roots = @()
-    foreach ($key in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam') {
-        $props = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
-        if ($props) { $roots += @($props.SteamPath, $props.InstallPath) }
-    }
-    $roots = @($roots | Where-Object { $_ } | ForEach-Object { $_ -replace '/', '\' } | Select-Object -Unique)
-    $libraries = $roots
-    foreach ($steam in $roots) {
-        $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
-        if (-not (Test-Path -LiteralPath $vdf)) { continue }
-        foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s*"([^"]+)"')) {
-            $libraries += ($m.Groups[1].Value -replace '\\\\', '\')
-        }
-    }
-    return @($libraries | Select-Object -Unique)
-}
-
-function Get-GameDrives {
-    # Só discos locais e prontos: rede e CD deixariam a busca lenta
-    return @([IO.DriveInfo]::GetDrives() | Where-Object { $_.IsReady -and ($_.DriveType -eq 'Fixed' -or $_.DriveType -eq 'Removable') } | ForEach-Object { $_.RootDirectory.FullName })
-}
-
-function Get-RegisteredPaths {
-    # O que as lojas e o Windows registraram: aponta a pasta exata sem varrer o disco
-    $programData = [Environment]::GetFolderPath('CommonApplicationData')
-    foreach ($file in @(Get-ChildItem -Path (Join-Path $programData 'Epic\EpicGamesLauncher\Data\Manifests') -Filter '*.item' -ErrorAction SilentlyContinue)) {
-        try { (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).InstallLocation } catch { continue }
-    }
-    $launcher = Join-Path $programData 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
-    if (Test-Path -LiteralPath $launcher) {
-        try { (Get-Content -LiteralPath $launcher -Raw -Encoding UTF8 | ConvertFrom-Json).InstallationList | ForEach-Object { $_.InstallLocation } } catch { }
-    }
-    foreach ($key in 'HKLM:\SOFTWARE\WOW6432Node\GOG.com\Games\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
-        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*') {
-        foreach ($entry in @(Get-ItemProperty -Path $key -ErrorAction SilentlyContinue)) {
-            foreach ($name in 'path', 'InstallLocation') { if ($entry.PSObject.Properties[$name]) { $entry.$name } }
-        }
-    }
-    # O atalho da Epic guarda o caminho do AI.exe no ícone
-    foreach ($base in 'DesktopDirectory', 'CommonDesktopDirectory', 'Programs', 'CommonPrograms') {
-        $folder = [Environment]::GetFolderPath($base)
-        if (-not $folder) { continue }
-        foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter '*Alien*.url' -Recurse -ErrorAction SilentlyContinue)) {
-            foreach ($line in @(Get-Content -LiteralPath $file.FullName)) { if ($line -match '^IconFile=(.+)$') { $Matches[1] } }
-        }
-    }
-}
-
-function Get-StoreFolders {
-    # Pastas típicas de cada loja, em todos os discos e na pasta do usuário
-    param([string[]]$Drives)
-    foreach ($library in Get-SteamLibraries) { Join-Path $library 'steamapps\common' }
-    $names = '', 'Epic Games', 'Program Files\Epic Games', 'Program Files (x86)\Epic Games', 'SteamLibrary\steamapps\common', 'Steam\steamapps\common',
-        'Program Files (x86)\Steam\steamapps\common', 'GOG Games', 'GOG Galaxy\Games', 'Program Files (x86)\GOG Galaxy\Games', 'XboxGames', 'Games', 'Jogos'
-    foreach ($root in @($Drives) + @([Environment]::GetFolderPath('UserProfile'))) {
-        foreach ($name in $names) { if ($name) { Join-Path $root $name } else { $root } }
-    }
-}
-
-function Search-Drive {
-    # Último recurso: procura AI.exe nível por nível, até MaxDepth pastas abaixo da raiz
-    param([string]$Root, [int]$MaxDepth = 6)
-    $skip = 'Windows', '$Recycle.Bin', 'System Volume Information', 'ProgramData', 'AppData', 'node_modules', '.git', 'WinSxS'
-    $current = @($Root)
-    for ($depth = 0; $depth -le $MaxDepth -and $current.Count; $depth++) {
-        $next = New-Object System.Collections.Generic.List[string]
-        foreach ($dir in $current) {
-            # Resolve-AlienPath confirma: só conta se houver DATA\ENV ao lado do AI.exe
-            if ([IO.File]::Exists([IO.Path]::Combine($dir, 'AI.exe'))) { $game = Resolve-AlienPath $dir; if ($game) { $game; continue } }
-            if ($depth -eq $MaxDepth) { continue }
-            try { $children = ([IO.DirectoryInfo]$dir).GetDirectories() } catch { continue }
-            foreach ($child in $children) {
-                # Junções e links levariam a pastas repetidas ou a ciclos
-                if ($skip -contains $child.Name -or ($child.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
-                $next.Add($child.FullName)
-            }
-        }
-        $current = $next.ToArray()
-    }
-}
-
-function Select-Games {
-    param([object[]]$Paths)
-    return @($Paths | ForEach-Object { Resolve-AlienPath $_ } | Where-Object { $_ } | Select-Object -Unique)
-}
-
-function Find-Game {
-    # Do mais rápido ao mais lento; para na primeira etapa que encontrar o jogo
-    $drives = Get-GameDrives
-    Write-Log "Procurando o jogo. Discos: $($drives -join ' ')" 'STEP'
-    $found = @(Select-Games @(Get-RegisteredPaths))
-    if ($found.Count) { Write-Log 'Encontrado pelos registros das lojas.' 'OK'; return $found }
-    $candidates = @(foreach ($base in @(Get-StoreFolders $drives | Select-Object -Unique)) {
-        foreach ($dir in @(Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'Alien' })) {
-            $dir.FullName
-            Join-Path $dir.FullName 'Content'   # Xbox guarda o jogo nesta subpasta
-        }
-    })
-    $found = @(Select-Games $candidates)
-    if ($found.Count) { Write-Log 'Encontrado nas pastas das lojas.' 'OK'; return $found }
-    Write-Log 'Não está nos lugares comuns. Varrendo os discos, pode demorar alguns minutos...' 'STEP'
-    return @(foreach ($drive in $drives) { Search-Drive $drive }) | Select-Object -Unique
-}
+# A busca do jogo mora em Find-Game.ps1; aqui só fica a lembrança do resultado.
+. ([IO.Path]::Combine($Root, 'Find-Game.ps1'))
 
 function Get-Game {
-    if ($GamePath) {
-        $game = Resolve-AlienPath $GamePath
-        if (-not $game) { throw "'$GamePath' não tem AI.exe e DATA\ENV." }
-    } else {
-        $game = Resolve-AlienPath (Get-Config)['GamePath']
-        if ($game) { return $game }
-        $found = @(Find-Game)
-        if ($found.Count -eq 0) { throw 'Alien: Isolation não encontrado. Informe uma vez: mod status -GamePath "D:\...\AlienIsolation"' }
-        $game = $found[0]
-        if ($found.Count -gt 1) {
-            for ($i = 0; $i -lt $found.Count; $i++) { Write-Host "  [$($i + 1)] $($found[$i])" }
-            do { $n = Read-Host "Qual instalação? (1-$($found.Count))" } until ($n -match '^\d{1,3}$' -and [int]$n -ge 1 -and [int]$n -le $found.Count)
-            $game = $found[[int]$n - 1]
-        }
-    }
-    Save-Config 'GamePath' $game
+    param([switch]$Fresh)
+    $remembered = if ($Fresh) { '' } else { (Get-Config)['GamePath'] }
+    $game = Get-GameFolder -Path $GamePath -Remembered $remembered
+    if ($game -ne $remembered) { Save-Config 'GamePath' $game }
     return $game
 }
 
 function Get-OpenCage {
     $candidates = @($OpenCagePath, (Get-Config)['OpenCagePath'])
-    foreach ($library in Get-SteamLibraries) {
+    foreach ($library in @(Get-AllSteamLibraries)) {
         $candidates += @(Get-ChildItem -Path (Join-Path $library 'steamapps\common\*\OpenCAGE.MCP.exe') -ErrorAction SilentlyContinue | ForEach-Object { $_.DirectoryName })
     }
     foreach ($c in $candidates) {
@@ -234,10 +118,10 @@ function Register-Game {
     if (Test-Path -LiteralPath $file) { $settings = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json }
     $current = @()
     if ($settings.PSObject.Properties['GameDirectories']) { $current = @($settings.GameDirectories | Where-Object { $_ }) }
-    if ($current.Count -and (Resolve-AlienPath $current[0]) -eq $Game) { Write-Log 'O jogo já está registrado no OpenCAGE.' 'OK'; return }
+    if ($current.Count -and (Resolve-GameFolder $current[0]) -eq $Game) { Write-Log 'O jogo já está registrado no OpenCAGE.' 'OK'; return }
     if (Get-Process -Name 'OpenCAGE' -ErrorAction SilentlyContinue) { throw 'Feche o OpenCAGE (inclusive a janela que pede o AI.exe) e rode o setup de novo.' }
     if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination "$file.bak" -Force }
-    $all = @($Game) + @($current | Where-Object { (Resolve-AlienPath $_) -ne $Game })
+    $all = @($Game) + @($current | Where-Object { (Resolve-GameFolder $_) -ne $Game })
     $settings | Add-Member -NotePropertyName 'GameDirectories' -NotePropertyValue $all -Force
     $json = $settings | ConvertTo-Json -Depth 50
     # Sem BOM, como o próprio OpenCAGE grava
@@ -436,7 +320,7 @@ function Connect-OpenCage {
     Send-Mcp @{ method = 'notifications/initialized' }
     # As ferramentas agem na instalação aberta no editor: conferir que é a certa
     $open = @((Invoke-Tool 'game_directories' @{ action = 'list' }).installs | Where-Object { $_.open_now })
-    if ($open.Count -ne 1 -or (Resolve-AlienPath $open[0].path) -ne $Game) {
+    if ($open.Count -ne 1 -or (Resolve-GameFolder $open[0].path) -ne $Game) {
         throw "O OpenCAGE está aberto em outra instalação ($($open.path -join ', ')). Em Options > Manage Game Directories, torne '$Game' a padrão e reinicie o OpenCAGE."
     }
 }
@@ -451,21 +335,78 @@ function Disconnect-OpenCage {
 # --- Mods ---
 
 function Get-ModInfo {
-    if ($Mod -notmatch '^[A-Za-z0-9_-]+$') { throw "Nome de mod inválido: $Mod" }
-    $folder = Join-Path (Join-Path $Root 'mods') $Mod
+    param([string]$Id)
+    if ($Id -notmatch '^[A-Za-z0-9_-]+$') { throw "Nome de mod inválido: $Id" }
+    $folder = Join-Path (Join-Path $Root 'mods') $Id
     $file = Join-Path $folder 'mod.json'
     if (-not (Test-Path -LiteralPath $file)) { throw "Mod não encontrado: $file" }
     $info = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
-    return [PSCustomObject]@{ Name = $info.name; Author = $info.author; Description = $info.description; Levels = @($info.levels); Releases = (Join-Path $folder 'releases') }
+    $result = [PSCustomObject]@{
+        Id = $Id; Name = $info.name; Author = $info.author; Description = $info.description; Levels = @($info.levels)
+        Releases = (Join-Path $folder 'releases'); Release = $null
+    }
+    $result.Release = Get-LatestRelease $result
+    return $result
 }
 
 function Get-LatestRelease {
     param($Info)
-    $pattern = '^' + [regex]::Escape($Mod) + '-(\d+\.\d+\.\d+)\.omp$'
+    $pattern = '^' + [regex]::Escape($Info.Id) + '-(\d+\.\d+\.\d+)\.omp$'
     $all = foreach ($f in @(Get-ChildItem -Path $Info.Releases -Filter '*.omp' -ErrorAction SilentlyContinue)) {
         if ($f.Name -match $pattern) { [PSCustomObject]@{ Path = $f.FullName; Version = [version]$Matches[1] } }
     }
     return $all | Sort-Object Version | Select-Object -Last 1
+}
+
+function Get-AllMods {
+    # Mod é toda pasta de mods\ com mod.json: um mod novo entra na lista sozinho
+    $folders = @(Get-ChildItem -LiteralPath (Join-Path $Root 'mods') -Directory | Sort-Object Name)
+    return @($folders | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'mod.json') } | ForEach-Object { Get-ModInfo $_.Name })
+}
+
+function Get-PackageText {
+    param($Info)
+    if ($Info.Release) { return [string]$Info.Release.Version }
+    return 'sem pacote ainda'
+}
+
+function Select-Mods {
+    # Os mods de -Mod ou, sem ele, os escolhidos na lista. -Packaged: 'todos' pula os que não têm pacote
+    param([string]$Action, [switch]$Packaged)
+    $all = @(Get-AllMods)
+    if ($all.Count -eq 0) { throw 'Nenhum mod em mods\ (falta o mod.json).' }
+    $everything = @($all | Where-Object { $_.Release -or -not $Packaged })
+    # "a,b" chega como um texto só quando vem do mod.cmd
+    $asked = @($Mod | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique)
+    if ($asked -contains 'todos') { $chosen = $everything }
+    elseif ($asked.Count) { $chosen = @($asked | ForEach-Object { Get-ModInfo $_ }) }
+    elseif ($all.Count -eq 1) { $chosen = $all }
+    else {
+        Write-Host "Mods para ${Action}:" -ForegroundColor Cyan
+        for ($i = 0; $i -lt $all.Count; $i++) { Write-Host "  [$($i + 1)] $($all[$i].Name) ($(Get-PackageText $all[$i])): $($all[$i].Description)" }
+        $chosen = $null
+        while ($null -eq $chosen) {
+            $answer = "$(Read-Host 'Quais? Números separados por vírgula, T para todos, Enter para cancelar')".Trim()
+            if (-not $answer) { throw 'Cancelado. Nada foi alterado.' }
+            if ($answer -match '^[Tt]') { $chosen = $everything; break }
+            $numbers = @($answer -split '[,\s]+' | Where-Object { $_ } | Select-Object -Unique)
+            $valid = @($numbers | Where-Object { $_ -match '^\d{1,3}$' -and [int]$_ -ge 1 -and [int]$_ -le $all.Count })
+            if ($numbers.Count -and $valid.Count -eq $numbers.Count) { $chosen = @($valid | ForEach-Object { $all[[int]$_ - 1] }) }
+            else { Write-Host "Use números de 1 a $($all.Count)." -ForegroundColor Yellow }
+        }
+    }
+    if ($Packaged) {
+        $missing = @($chosen | Where-Object { -not $_.Release })
+        if ($missing.Count) { throw "Ainda não há pacote de: $(@($missing | ForEach-Object { $_.Id }) -join ', '). Crie com: mod export -Mod <mod> -Version 0.1.0" }
+        if (@($chosen).Count -eq 0) { throw 'Ainda não há pacote de nenhum mod. Crie com: mod export -Version 0.1.0' }
+    }
+    return @($chosen)
+}
+
+function Get-SingleMod {
+    $chosen = @(Select-Mods 'empacotar')
+    if ($chosen.Count -ne 1) { throw 'Escolha um mod só: -Mod <mod>' }
+    return $chosen[0]
 }
 
 function Set-EnabledMods {
@@ -486,52 +427,54 @@ function Set-EnabledMods {
 function Get-Library { return @((Invoke-Tool 'mods' @{ action = 'list'; limit = 1000 }).mods | Where-Object { $_ }) }
 function Test-Enabled { param($Entry) return $Entry.status -ne 'disabled' -and $Entry.status -ne 'disabling pending' }
 
-function Install-Mod {
-    param([string]$Game)
-    $info = Get-ModInfo
-    $release = Get-LatestRelease $info
-    if (-not $release) { throw "Ainda não há pacote em $($info.Releases). Crie com: mod export -Version 0.1.0" }
+function Install-Mods {
+    param([string]$Game, [object[]]$Mods)
+    $names = @($Mods | ForEach-Object { "$($_.Name) $($_.Release.Version)" }) -join ', '
     Assert-GameClosed
+    Confirm-Action "Instalar $names em ${Game}?"
     if (@(Get-Backups $Game).Count -eq 0) { New-Backup -Game $Game -Label 'antes-de-instalar' }
     Connect-OpenCage $Game
-    $before = Get-Library
-    $new = (Invoke-Tool 'mods' @{ action = 'import'; path = $release.Path }).imported
-    # Cada exportação ganha um ID novo: a versão anterior é reconhecida pelo nome e autor
-    $old = @($before | Where-Object { $_.name -eq $info.Name -and $_.author -eq $info.Author -and $_.id -ne $new })
-    $oldIds = @($old | ForEach-Object { $_.id })
-    $enabled = @()
-    foreach ($m in $before) {
-        if (-not (Test-Enabled $m)) { continue }
-        $id = if ($oldIds -contains $m.id) { $new } else { $m.id }
-        if ($enabled -notcontains $id) { $enabled += $id }
+    $library = @(Get-Library)
+    $enabled = @($library | Where-Object { Test-Enabled $_ } | ForEach-Object { $_.id })
+    $replaced = @()
+    foreach ($info in $Mods) {
+        $new = (Invoke-Tool 'mods' @{ action = 'import'; path = $info.Release.Path }).imported
+        # Cada exportação ganha um ID novo: a versão anterior é reconhecida pelo nome e autor
+        $old = @($library | Where-Object { $_.name -eq $info.Name -and $_.author -eq $info.Author -and $_.id -ne $new } | ForEach-Object { $_.id })
+        $replaced += $old
+        # A versão nova fica na posição da antiga: a ordem decide quem vence num conflito
+        $enabled = @(@($enabled | ForEach-Object { if ($old -contains $_) { $new } else { $_ } }) + $new | Select-Object -Unique)
     }
-    if ($enabled -notcontains $new) { $enabled += $new }
+    # Uma aplicação só para todos: ou entram juntos, ou continua como estava
     Set-EnabledMods $enabled
-    foreach ($m in $old) { Invoke-Tool 'mods' @{ action = 'remove'; id = $m.id } | Out-Null }
-    Write-Log "$($info.Name) $($release.Version) instalado." 'OK'
+    foreach ($id in $replaced) { Invoke-Tool 'mods' @{ action = 'remove'; id = $id } | Out-Null }
+    Write-Log "Instalado: $names" 'OK'
 }
 
-function Uninstall-Mod {
-    param([string]$Game)
-    $info = Get-ModInfo
+function Uninstall-Mods {
+    param([string]$Game, [object[]]$Mods)
     Assert-GameClosed
     Connect-OpenCage $Game
-    $library = Get-Library
-    $mine = @($library | Where-Object { $_.name -eq $info.Name -and $_.author -eq $info.Author })
-    if ($mine.Count -eq 0) { Write-Log "$($info.Name) não está instalado." 'INFO'; return }
-    Confirm-Action "Remover $($info.Name)?"
-    $mineIds = @($mine | ForEach-Object { $_.id })
+    $library = @(Get-Library)
+    $mineIds = @()
+    $names = @()
+    foreach ($info in $Mods) {
+        $mine = @($library | Where-Object { $_.name -eq $info.Name -and $_.author -eq $info.Author } | ForEach-Object { $_.id })
+        if ($mine.Count) { $mineIds += $mine; $names += $info.Name } else { Write-Log "$($info.Name) não está instalado." 'INFO' }
+    }
+    if ($mineIds.Count -eq 0) { return }
+    Confirm-Action "Remover $($names -join ', ')?"
     Set-EnabledMods @($library | Where-Object { (Test-Enabled $_) -and $mineIds -notcontains $_.id } | ForEach-Object { $_.id })
     foreach ($id in $mineIds) { Invoke-Tool 'mods' @{ action = 'remove'; id = $id } | Out-Null }
-    Write-Log "$($info.Name) removido." 'OK'
+    Write-Log "Removido: $($names -join ', ')" 'OK'
 }
 
 function Export-Mod {
     param([string]$Game)
-    $info = Get-ModInfo
+    $info = Get-SingleMod
     if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Informe a versão: mod export -Version 0.1.0' }
-    if ($info.Levels.Count -eq 0) { throw "Preencha 'levels' em mods\$Mod\mod.json: sem isso o pacote levaria mudanças de outros níveis." }
-    $path = Join-Path $info.Releases "$Mod-$Version.omp"
+    if ($info.Levels.Count -eq 0) { throw "Preencha 'levels' em mods\$($info.Id)\mod.json: sem isso o pacote levaria mudanças de outros níveis." }
+    $path = Join-Path $info.Releases "$($info.Id)-$Version.omp"
     if (Test-Path -LiteralPath $path) { throw "A versão $Version já existe. Use um número novo." }
     New-Item -ItemType Directory -Path $info.Releases -Force | Out-Null
     Connect-OpenCage $Game
@@ -546,9 +489,10 @@ function Export-Mod {
 function Update-Project {
     & git -C $Root pull --ff-only
     if ($LASTEXITCODE -ne 0) { throw 'git pull falhou. Nada foi instalado.' }
-    if (-not (Get-LatestRelease (Get-ModInfo))) { Write-Log 'Projeto atualizado. Ainda não há pacote do mod para instalar.' 'OK'; return }
+    if (@(Get-AllMods | Where-Object { $_.Release }).Count -eq 0) { Write-Log 'Projeto atualizado. Ainda não há pacote de mod para instalar.' 'OK'; return }
     # Processo novo: o pull pode ter atualizado este próprio script
-    $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Root 'mod.ps1'), 'install', '-Mod', $Mod, '-BackupRoot', $BackupRoot)
+    $again = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Root 'mod.ps1'), 'install', '-BackupRoot', $BackupRoot)
+    if ($Mod) { $again += @('-Mod', ($Mod -join ',')) }
     if ($GamePath) { $again += @('-GamePath', $GamePath) }
     if ($OpenCagePath) { $again += @('-OpenCagePath', $OpenCagePath) }
     if ($Force) { $again += '-Force' }
@@ -581,8 +525,7 @@ function Show-Status {
     if ((Test-Path -LiteralPath $ini) -and (Select-String -LiteralPath $ini -Pattern '^\s*DontWriteSaves\s*=\s*1' -Quiet)) {
         Write-Log "'Don't write saves' está LIGADO: o jogo não salva nada, nem aberto pela Epic." 'WARN'
     }
-    $release = Get-LatestRelease (Get-ModInfo)
-    if ($release) { Write-Log "Pacote:    $Mod $($release.Version)" } else { Write-Log "Pacote:    nenhum de $Mod ainda" }
+    foreach ($info in @(Get-AllMods)) { Write-Log "Mod:       $($info.Id) ($(Get-PackageText $info))" }
 }
 
 # --- Execução ---
@@ -592,16 +535,20 @@ New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 Set-Content -LiteralPath $LogFile -Encoding UTF8 -Value "mod $Command - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 $exitCode = 0
 try {
+    # A escolha vem antes da busca: sem pacote, não há por que varrer os discos
+    if ($Command -eq 'install') { $mods = @(Select-Mods 'instalar' -Packaged) }
+    if ($Command -eq 'uninstall') { $mods = @(Select-Mods 'remover') }
     if ($Command -eq 'update') { Update-Project }
     else {
-        $game = Get-Game
+        $game = Get-Game -Fresh:($Command -eq 'find')
         switch ($Command) {
             'setup' { Invoke-Setup $game }
+            'find' { Write-Log "Jogo: $game ($(Get-StoreName $game))" 'OK' }
             'status' { Show-Status $game }
             'backup' { Assert-GameClosed; New-Backup -Game $game }
             'restore' { Invoke-Restore $game }
-            'install' { Install-Mod $game }
-            'uninstall' { Uninstall-Mod $game }
+            'install' { Install-Mods $game $mods }
+            'uninstall' { Uninstall-Mods $game $mods }
             'export' { Export-Mod $game }
         }
     }

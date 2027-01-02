@@ -133,7 +133,7 @@ Na versão montada ele não ataca. **Decidido pelo Gabryel em 02/01/2027:** ele 
 4. **Se for matar:** mata ali, sem tempo de reação.
 5. **Se não for:** para na frente do jogador, muda de rota como se ele não estivesse ali, entra na saída mais próxima e some. O ritmo do jogo continua.
 
-Conta a fechar: o áudio tem 15 s. A 3,6 m/s, ele correria uns 54 m, e o corredor tem 36 m. Se a velocidade se confirmar, usar só um trecho do áudio.
+Conta a fechar: o áudio tem 15 s. A 3,6 m/s, ele correria uns 54 m, e o corredor tem 36 m. **Decidido pelo Gabryel em 02/01/2027:** não cortar o áudio. Primeiro testar com os 36 m. Se não couber, o áudio começa antes da corrida e esse tempo é descontado; ele nasce longe, o som toca e só depois ele corre.
 
 - **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
 - **Confirmado no jogo:** o `NPC_WithdrawAlien` funciona com ele como aliado. Nas 2 fugas, correu uns 15 m até a saída mais próxima, a cerca de 3,6 m/s, e sumiu ao chegar aos bastidores.

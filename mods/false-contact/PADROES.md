@@ -48,7 +48,7 @@ As perguntas sem resposta usam a sugestão. Nenhuma trava o teste 1.
 
 | # | Situação | Ideia que cabe | Som (pasta) | Como reconhecer | Pergunta para o Gabryel | Sugestão |
 |---|---|---|---|---|---|---|
-| 1 | **Corredor reto e longo** | Vem correndo por trás, chega perto e desiste | `perseguicao` | Eco de corredor ou corredor longo, mais conferência do comprimento | Ele passa direto pelo jogador ou para e volta? | Passa direto e some na próxima porta |
+| 1 | **Corredor reto e longo** | Vem correndo por trás, chega perto e desiste | `perseguicao` | Eco de corredor ou corredor longo, mais conferência do comprimento | Respondido pelo Gabryel em 02/01/2027: chega bem perto e some, ou o áudio para e ele foge | Ver a seção "Perseguição no corredor" |
 | 2 | **Cruzamento ou curva** | Cruza correndo à frente, de um lado ao outro | `passagem` | À mão | Ele olha para o jogador no meio do caminho? | Não; só cruza |
 | 2b | **Curva que abre para um lugar maior** | Parado ao fundo, observando. A música só toca quando o jogador o vê ou chega perto (ideia do Gabryel) | `observador` (Dexter) | À mão | Respondido: olhar através de parede não dispara | **Aprovado pelo Gabryel jogando**: some um pouco depois da música. Grafo em [`cenas/observador.json`](cenas/observador.json) |
 | 2c | **Ele surge nas costas** | Num momento sorteado, aparece parado a 4 a 15 m, fora da câmera; o jogador se vira e ele está ali | `observador` | Vários pontos à mão em cada área | Respondido: não some quando o jogador chega perto | Ver abaixo |
@@ -112,6 +112,51 @@ O que mais saiu desses testes:
 - A ordem de ataque disparou 14 vezes em uma partida, mas com a proteção contra morte ligada. Não prova que ele mata.
 - A lanterna começa descarregada quando se abre o nível direto. Só na `FC_TESTE`, o evento `DEBUG_Torch` põe uma bateria 4 s depois do começo, e `Battery_life_SECONDS` foi para 100000.
 
+## Perseguição no corredor
+
+Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, em -11,5 LUFS com pico de -1 dBFS, feito com `ambientes/volume.py`; em -24,5 LUFS o Gabryel achou baixo demais, e em -13,6 os passos ainda cobriam um pouco). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`. **Aprovada pelo Gabryel jogando, em 02/01/2027.** Só o último ajuste, o volume de perto, ainda não foi ouvido.
+
+O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 27,5`, ele nasce 18 m atrás, fora da câmera, e vem andando com o áudio preso nele; depois dispara até a outra ponta. A cena mede a distância a cada 0,25 s; a 2,2 m, sorteia o final:
+
+| Final | Chance | Como |
+|---|---|---|
+| Ataca | 50% | Vira inimigo e caça com os próprios sentidos. Depois de 40 s, some quando estiver a mais de 6 m |
+| Foge | 50% | Depois de 1 s, ele se retira pelo `NPC_WithdrawAlien`, o comando que o jogo usa com o original. O áudio continua e some com a distância. Ele desaparece ao chegar aos bastidores ou em 20 s |
+
+Se não alcançar o jogador em 20 s, sorteia o final do mesmo jeito.
+
+**Como deve ficar**, descrito pelo Gabryel em 02/01/2027:
+
+1. Ele nasce num lugar com caminho livre até o jogador.
+2. O som já se ouve de longe e fica mais alto conforme ele chega. A distância de saída é calculada com a velocidade dele, para que ele encoste no fim do áudio.
+3. Até o último instante, o jogador não sabe se vai morrer.
+4. **Se for matar:** mata ali, sem tempo de reação.
+5. **Se não for:** para na frente do jogador, muda de rota como se ele não estivesse ali, entra na saída mais próxima e some. O ritmo do jogo continua.
+
+**Medido no jogo em 02/01/2027, com ele correndo desde o início:** uns 7 m/s e cerca de 4 s entre o primeiro som e a chegada, com o jogador parado. É pouco para reagir. No final de ataque, ele seguiu o jogador pelas curvas; a partida parou antes de dar para ver se mata.
+
+**Testado em 02/01/2027:** ele vem andando e dispara a 12 m do jogador ou depois de 5 s, o que vier primeiro. Alvo: pelo menos 6 s do primeiro som até encostar; no jogo deu 9,4 s e 8,5 s. Os dois finais funcionaram: matou uma vez, e na outra parou na frente e foi embora. **Armário:** com `NPC_ForceCombatTarget`, ele achou o jogador mesmo escondido; nas 3 vezes em que atacou, matou. O nó saiu desta cena, e ele caça com os próprios sentidos. Testado sem ele em 02/01/2027, com o jogador no armário uns 3 s antes da chegada: em 5 ataques, escapou de 2 (40 s de busca e ele sumiu) e morreu em 3 (10, 17 e 30 s depois da chegada). Ou seja, ele ainda mata, e se esconder vale a pena. Há 4 armários junto do corredor do laboratório, entre x 21 e 25.
+
+Conta antiga, antes de medir a corrida: o áudio tem 15 s. A 3,6 m/s, ele correria uns 54 m, e o corredor tem 36 m. **Decidido pelo Gabryel em 02/01/2027:** não cortar o áudio. Primeiro testar com os 36 m. Se não couber, o áudio começa antes da corrida e esse tempo é descontado; ele nasce longe, o som toca e só depois ele corre.
+
+- **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
+- **Confirmado no jogo:** o `NPC_WithdrawAlien` funciona com ele como aliado. Nas 2 fugas, correu uns 15 m até a saída mais próxima, a cerca de 3,6 m/s, e sumiu ao chegar aos bastidores.
+- **Confirmado no jogo:** `CMD_Follow.entered_inner_radius` disparou logo no nascimento, com o jogador a mais de 20 m, e ficou alternando com `exitted_outer_radius`. A cena acabava em pouco mais de 1 s. Trocado pela medida de distância (`CHR_IsWithinRange`).
+- **Confirmado no jogo:** `CMD_Follow` não serviu para levá-lo até o jogador. Com o jogador longe, em 2 aparições ele ficou parado 15 s onde nasceu e, em 1, saiu correndo mas entrou por uma passagem. Trocado por `CMD_GoTo` correndo até um ponto no fim do corredor, sem passagens.
+- **Confirmado nos níveis originais:** `CMD_GoTo` até um `PositionMarker` (448 usos) e correndo (106 usos).
+- **Corrigido, falta conferir:** em 3 aparições ele nasceu ao lado do jogador, que voltava pelo corredor. Agora não nasce com o jogador a menos de uns 15 m do ponto.
+- **Hipótese:** que ele chegue ao jogador com o `CMD_GoTo`, e que `NPC_SetLocomotionTargetSpeed` em `FASTEST` o deixe mais rápido.
+- **Falta medir:** a velocidade na perseguição, para acertar a distância de saída com o tempo do áudio.
+
+## Falso ou verdadeiro?
+
+Rumo dado pelo Gabryel em 02/01/2027. Ainda não montado.
+
+- O jogador não deve ter certeza de qual dos dois está vendo. Qualquer um pode vir para matar.
+- O verdadeiro continua sorrateiro e **sem música**. Dar para desconfiar pela música não é problema.
+- **Troca de lugar:** um pode sair de cena e o outro voltar no lugar dele.
+- **Hipótese para a troca:** o falso foge para os bastidores, e o verdadeiro é liberado perto da mesma saída. Falta ver como o jogo escolhe por onde o verdadeiro volta.
+
 ## Regras de ritmo
 
 Decididas pelo Gabryel em 31/12/2026, para a campanha. O teste atual não as segue: ele repete rápido de propósito.
@@ -128,7 +173,13 @@ Como cumprir (sugestão): para a cena das costas, chance baixa a cada entrada na
 ## Regras de som
 
 - **Volume:** ver a regra no `CLAUDE.md`. Medido neste PC: os sons originais dos nossos eventos ficam entre -35 e -26 LUFS. O `audio.ps1` ainda usa -20, que é alto demais para a regra; falta trocar e testar.
-- **Som de quem se move** (`passagem`, `perseguicao`): começa baixo, cresce quando ele chega perto e cai quando se afasta. Primeiro, tentar o som 3D preso ao Alien, deixando o jogo cuidar da distância. Só se não funcionar, gravar a subida e a descida no arquivo.
+- **Som de quem se move** (`passagem`, `perseguicao`), regra do Gabryel: começa baixo, cresce quando ele chega perto e cai quando se afasta, em todos os áudios. São duas condições, e as duas precisam ser conferidas:
+  1. `Sound.object_position` ligado ao Alien. Isso só dá a direção certa.
+  2. Um evento cuja atenuação muda com a distância. A curva está no banco de som (objeto tipo 14) e deve ser lida antes de escolher o evento.
+  - **Não serve:** `play_m11_alienattack01` e o evento do Dexter herdam a mesma curva plana, com volume fixo de 0 a 50 m. No Dexter funciona porque ele fica parado.
+  - **Em uso na perseguição:** `play_android_electrocuted`. Pela curva lida no banco, volume cheio até 1,7 m, silêncio aos 30 m e som mais abafado de longe. Ouvido no jogo em 02/01/2027: baixo demais com o arquivo em -24,5 LUFS. Com -11,5 LUFS, aprovado: **é a referência de volume para os outros áudios de quem se move**. A pedido dele, a curva foi reduzida só de perto, com `ambientes/curva.py`: -3 dB encostado, uns -2 dB a 2 m e igual a partir de 5 m. Exceção dele: memes estourados podem manter a distorção, mas com o volume limitado, para não machucar o ouvido.
+  - Na fuga, o som continua tocando e some com a distância.
+- **Distância de referência:** regra do Gabryel. O áudio começa a ser ouvido à mesma distância dos passos do Alien. Lido no banco `ALIEN.BNK`: os passos (`play_alien_footstep`) vão até 35 m, caindo rápido nos primeiros 10 m, e os ruídos do corpo (`play_alien_foley_*`) até 15 m. São números dos dados, não medidos de ouvido. Os arquivos dos passos ficam perto de -19 LUFS.
 - **Doppler:** fica para outro mod, em que ele corra acelerado.
 
 Banheiros contam como sala pequena. Dentro do duto, o jogador não tem para onde fugir: usar só som por enquanto.

@@ -1,6 +1,10 @@
 # Próximos testes
 
-Situação em 01/01/2027. Evento Dexter fechado no laboratório; falta só rever a perseguição mais longa.
+Situação em 02/01/2027. Evento Dexter e perseguição no corredor aprovados no laboratório.
+
+## Em andamento
+
+Nada. O Gabryel vai escolher o próximo cenário e o áudio.
 
 ## Para testar, em ordem
 
@@ -14,6 +18,10 @@ Situação em 01/01/2027. Evento Dexter fechado no laboratório; falta só rever
 
 ## Pendente
 
+- **Troca entre o falso e o verdadeiro:** estudar como fazer um sair e o outro voltar. Ver "Falso ou verdadeiro?" em [`PADROES.md`](PADROES.md).
+- **Ouvir o volume de perto na perseguição**, reduzido depois do último teste.
+- **Perseguição, voltar pelo corredor com ele vivo:** pela leitura do grafo, entrar na `FP_Perto` rearma a cena 3 s depois, mesmo no meio da perseguição. Conferir no jogo se voltar e cruzar a `FP_Zona` de novo repete o som ou atrapalha a cena.
+- **Levar a perseguição para a campanha:** escolher e conferir corredores com caminho livre até o jogador, e baixar a chance de ataque, que no laboratório é meio a meio.
 - **Levar o evento Dexter para a campanha:** esperas longas, raridade, limite por fase, nada de surgir durante uma fuga do verdadeiro, e cobrir quem carrega o jogo já dentro da área.
 - **Conferir o `FC_Olhar`**, que já está gravado no hospital da campanha e nunca foi testado.
 - **Recriar a `FC_TESTE` do zero** com `ambientes/montar.py montar`. Só o `conferir` foi testado.

@@ -6,9 +6,9 @@ import gzip, hashlib, json, os, struct, unittest
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parent.parent / "mods/false-contact"
-GRAFOS = {str(f.relative_to(MOD)): json.loads(f.read_text("utf-8")) for f in [MOD / "ritmo.json", MOD / "cenas/passagem.json"]}
+GRAFOS = {f.relative_to(MOD).as_posix(): json.loads(f.read_text("utf-8")) for f in [MOD / "ritmo.json", MOD / "cenas/passagem.json"]}
 # Cenas do laboratório: só os nomes são conferidos, porque ainda não entram no ritmo nem no audio/cenas.json
-LAB = {f"cenas/{n}.json": json.loads((MOD / f"cenas/{n}.json").read_text("utf-8")) for n in ("observador", "surpresa-ponto", "surpresa", "duvida")}
+LAB = {f"cenas/{n}.json": json.loads((MOD / f"cenas/{n}.json").read_text("utf-8")) for n in ("observador", "surpresa-ponto", "surpresa", "duvida", "perseguicao")}
 LAB |= {p["path"]: p for p in json.loads((MOD / "ambientes/fc_teste.json").read_text("utf-8"))["pecas"]}
 TODOS = {**GRAFOS, **LAB}
 LIGAR = json.loads((MOD / "cenas/ligar-passagem.json").read_text("utf-8"))

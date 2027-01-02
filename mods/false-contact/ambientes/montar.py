@@ -2,7 +2,7 @@
 
 Uso, com o OpenCAGE aberto e o jogo fechado:
   python montar.py conferir fc_teste.json --opencage "<pasta do OpenCAGE>"
-  python montar.py montar   fc_teste.json --opencage "<pasta do OpenCAGE>" --som "<FC_DEXTER.wav>"
+  python montar.py montar   fc_teste.json --opencage "<pasta do OpenCAGE>" --sons "<pasta com os WAV>"
 
 "conferir" so le. "montar" cria a copia do nivel, e por isso o jogo ganha uns 730 MB
 e tem o MAIN.PKG e o LEVEL_TEXT_DATABASES.XML atualizados: faca backup antes.
@@ -96,11 +96,12 @@ def conferir(m, receita, pasta):
     return erros
 
 
-def montar(m, receita, pasta, som):
+def montar(m, receita, pasta, sons):
     m.fazer("duplicate_level", source=receita["origem"], name=receita["nome"])
     if m.ler("get_editor_state").get("level", {}).get("name") != receita["nome"]:
         m.fazer("load_level", level=receita["nome"])
-    m.fazer("replace_sound", event=receita["som"]["evento"], wav_path=str(Path(som).resolve()), level_only=True)
+    for s in receita["sons"]:
+        m.fazer("replace_sound", event=s["evento"], wav_path=str((Path(sons) / s["arquivo"]).resolve()), level_only=True)
     for p in receita["parametros"]:
         m.fazer("set_parameters", composite=p["composite"], entity=p["entity"], parameters=p["parameters"])
     for p in pecas(receita, pasta):
@@ -113,19 +114,19 @@ def main():
     a.add_argument("acao", choices=["conferir", "montar"])
     a.add_argument("receita")
     a.add_argument("--opencage", required=True)
-    a.add_argument("--som")
+    a.add_argument("--sons")
     o = a.parse_args()
     arq = Path(o.receita).resolve()
     receita = json.loads(arq.read_text(encoding="utf-8"))
-    if o.acao == "montar" and not (o.som and Path(o.som).is_file()):
-        raise SystemExit("Informe --som com o WAV ja nivelado.")
+    if o.acao == "montar" and not (o.sons and all((Path(o.sons) / s["arquivo"]).is_file() for s in receita["sons"])):
+        raise SystemExit("Informe --sons com a pasta dos WAV ja nivelados.")
     m = Mcp(o.opencage)
     try:
         st = m.ler("get_editor_state")
         if st.get("game", {}).get("running"):
             raise SystemExit("Feche o jogo antes.")
         if o.acao == "montar":
-            montar(m, receita, arq.parent, o.som)
+            montar(m, receita, arq.parent, o.sons)
         elif st.get("level", {}).get("name") != receita["nome"]:
             raise SystemExit(f"Abra o nivel {receita['nome']} no OpenCAGE antes.")
         erros = conferir(m, receita, arq.parent)

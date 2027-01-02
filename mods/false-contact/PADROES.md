@@ -114,20 +114,22 @@ O que mais saiu desses testes:
 
 ## Perseguição no corredor
 
-Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, nivelado em -24,5 LUFS). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`, **ainda não testada no jogo**.
+Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, nivelado em -24,5 LUFS). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`. **Primeiro teste em 02/01/2027: a fuga funcionou, a aproximação não.**
 
-O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 22`, ele nasce 23,5 m atrás, fora da câmera, e vem correndo com o áudio preso nele. Chega a cerca de 1,5 m, fica 1 s e sorteia o final:
+O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 27,5`, ele nasce 18 m atrás, fora da câmera, e vem correndo com o áudio preso nele. A cena mede a distância a cada 0,25 s; a 2,2 m, espera 1 s e sorteia o final:
 
 | Final | Chance | Como |
 |---|---|---|
 | Some | 50% | Áudio para e ele desaparece |
 | Foge | 50% | Áudio para e ele se retira pelo `NPC_WithdrawAlien`, o comando que o jogo usa com o original. Some ao chegar aos bastidores ou em 20 s |
 
-Nesta cena ele não ataca. Se não alcançar o jogador em 14 s, encerra do mesmo jeito.
+Nesta cena ele não ataca. Se não alcançar o jogador em 15 s, encerra do mesmo jeito.
 
 - **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
-- **Hipótese:** que o Alien obedeça ao `CMD_Follow`, e que se retire estando como aliado do jogador.
-- **Falta medir:** a velocidade dele, para acertar a distância de saída com o tempo do áudio.
+- **Confirmado no jogo:** o `NPC_WithdrawAlien` funciona com ele como aliado. Nas 2 fugas, correu uns 15 m até a saída mais próxima, a cerca de 3,6 m/s, e sumiu ao chegar aos bastidores.
+- **Confirmado no jogo:** `CMD_Follow.entered_inner_radius` disparou logo no nascimento, com o jogador a mais de 20 m, e ficou alternando com `exitted_outer_radius`. A cena acabava em pouco mais de 1 s. Trocado pela medida de distância (`CHR_IsWithinRange`).
+- **Hipótese:** que ele alcance o jogador com o `CMD_Follow`, e que `NPC_SetLocomotionTargetSpeed` em `FASTEST` o deixe mais rápido.
+- **Falta medir:** a velocidade na perseguição, para acertar a distância de saída com o tempo do áudio.
 
 ## Regras de ritmo
 

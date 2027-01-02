@@ -2,7 +2,7 @@
   "path": "FalseContact\\FP_Perseguicao",
   "page": "Falso Alien - perseguição",
   "entities": [
-    {"ref": "FP_Zona", "function": "PlayerTriggerBox", "name": "FP_Zona", "parameters": {"half_dimensions": [1.5, 1.5, 4], "enable_on_reset": true}, "position": [-23.5, 0, 0]},
+    {"ref": "FP_Zona", "function": "PlayerTriggerBox", "name": "FP_Zona", "parameters": {"half_dimensions": [1.5, 1.5, 4], "enable_on_reset": true}, "position": [-18, 0, 0]},
     {"ref": "FP_Trava", "function": "LogicOnce", "name": "FP_Trava"},
     {"ref": "FP_Ponto", "function": "PositionMarker", "name": "FP_Ponto", "position": [0, 1.5, 0]},
     {"ref": "FP_NaTela", "function": "TriggerCameraViewCone", "name": "FP_NaTela", "parameters": {"use_camera_fov": true, "intersect_with_geometry": false, "visible_area_type": "RECTANGLE", "visible_area_horizontal": 1.1, "visible_area_vertical": 2.0, "start_on_reset": true}},
@@ -18,14 +18,18 @@
     {"ref": "FP_Audio", "function": "Sound", "name": "FP_Audio", "parameters": {"sound_event": "play_m11_alienattack01", "is_static_ambience": false, "start_on": false, "start_on_reset": false, "restore_on_checkpoint": false}},
     {"ref": "FP_Chegou", "function": "LogicOnce", "name": "FP_Chegou"},
     {"ref": "FP_Encosta", "function": "TriggerDelay", "name": "FP_Encosta", "parameters": {"Sec": 1.0}},
-    {"ref": "FP_Limite", "function": "TriggerDelay", "name": "FP_Limite", "parameters": {"Sec": 14}},
+    {"ref": "FP_Limite", "function": "TriggerDelay", "name": "FP_Limite", "parameters": {"Sec": 15}},
     {"ref": "FP_SortFim", "function": "TriggerWeightedRandom", "name": "FP_SortFim", "parameters": {"Weighting_01": 0.5, "Weighting_02": 0.5, "allow_same_pin_in_succession": true}},
     {"ref": "FP_Solta", "function": "TriggerBindCharacter", "name": "FP_Solta"},
     {"ref": "FP_Retira", "function": "NPC_WithdrawAlien", "name": "FP_Retira", "parameters": {"permanent": true, "time_to_force": 0.0}},
     {"ref": "FP_Escondido", "function": "NPC_navmesh_type_monitor", "name": "FP_Escondido", "parameters": {"nav_mesh_type": "BACKSTAGE"}},
     {"ref": "FP_LimiteFuga", "function": "TriggerDelay", "name": "FP_LimiteFuga", "parameters": {"Sec": 20}},
     {"ref": "FP_Pausa", "function": "TriggerDelay", "name": "FP_Pausa", "parameters": {"Sec": 3}},
-    {"ref": "FP_Restaurado", "function": "CheckpointRestoredNotify", "name": "FP_Restaurado"}
+    {"ref": "FP_Restaurado", "function": "CheckpointRestoredNotify", "name": "FP_Restaurado"},
+    {"ref": "FP_Mede", "function": "TriggerDelay", "name": "FP_Mede", "parameters": {"Sec": 0.25}},
+    {"ref": "FP_Quem", "function": "TriggerBindCharacter", "name": "FP_Quem"},
+    {"ref": "FP_Distancia", "function": "CHR_IsWithinRange", "name": "FP_Distancia", "parameters": {"Radius": 2.2, "Range_test_shape": "SPHERE"}},
+    {"ref": "FP_Rapido", "function": "NPC_SetLocomotionTargetSpeed", "name": "FP_Rapido", "parameters": {"Speed": "FASTEST"}}
   ],
   "links": [
     {"from": "FP_Zona", "param": "on_entered", "to": "FP_Trava", "to_param": "trigger"},
@@ -51,7 +55,6 @@
     {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Audio", "to_param": "start"},
     {"from": "FP_Corre", "param": "Waypoint", "to": "FP_Jogador", "to_param": "reference"},
     {"from": "FP_Audio", "param": "object_position", "to": "FP_Alien", "to_param": "npc_reference"},
-    {"from": "FP_Corre", "param": "entered_inner_radius", "to": "FP_Chegou", "to_param": "trigger"},
     {"from": "FP_Limite", "param": "delayed_trigger", "to": "FP_Chegou", "to_param": "trigger"},
     {"from": "FP_Chegou", "param": "on_success", "to": "FP_Limite", "to_param": "abort"},
     {"from": "FP_Chegou", "param": "on_success", "to": "FP_Encosta", "to_param": "trigger"},
@@ -74,6 +77,18 @@
     {"from": "FP_Pausa", "param": "delayed_trigger", "to": "FP_Trava", "to_param": "reset"},
     {"from": "FP_Restaurado", "param": "restored", "to": "FP_Alien", "to_param": "despawn_npc"},
     {"from": "FP_Restaurado", "param": "restored", "to": "FP_Audio", "to_param": "stop"},
-    {"from": "FP_Restaurado", "param": "restored", "to": "FP_Pausa", "to_param": "trigger"}
+    {"from": "FP_Restaurado", "param": "restored", "to": "FP_Pausa", "to_param": "trigger"},
+    {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_Rapido", "to_param": "trigger"},
+    {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_Mede", "to_param": "trigger"},
+    {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Rapido", "to_param": "trigger"},
+    {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Mede", "to_param": "trigger"},
+    {"from": "FP_Mede", "param": "delayed_trigger", "to": "FP_Quem", "to_param": "trigger"},
+    {"from": "FP_Quem", "param": "characters", "to": "FP_Alien", "to_param": "npc_reference"},
+    {"from": "FP_Quem", "param": "bound_trigger", "to": "FP_Distancia", "to_param": "trigger"},
+    {"from": "FP_Distancia", "param": "Position", "to": "FP_Jogador", "to_param": "reference"},
+    {"from": "FP_Distancia", "param": "In_range", "to": "FP_Chegou", "to_param": "trigger"},
+    {"from": "FP_Distancia", "param": "Out_of_range", "to": "FP_Mede", "to_param": "trigger"},
+    {"from": "FP_Chegou", "param": "on_success", "to": "FP_Mede", "to_param": "abort"},
+    {"from": "FP_Alien", "param": "despawned", "to": "FP_Mede", "to_param": "abort"}
   ]
 }

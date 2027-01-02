@@ -133,7 +133,11 @@ Na versão montada ele não ataca. **Decidido pelo Gabryel em 02/01/2027:** ele 
 4. **Se for matar:** mata ali, sem tempo de reação.
 5. **Se não for:** para na frente do jogador, muda de rota como se ele não estivesse ali, entra na saída mais próxima e some. O ritmo do jogo continua.
 
-Conta a fechar: o áudio tem 15 s. A 3,6 m/s, ele correria uns 54 m, e o corredor tem 36 m. **Decidido pelo Gabryel em 02/01/2027:** não cortar o áudio. Primeiro testar com os 36 m. Se não couber, o áudio começa antes da corrida e esse tempo é descontado; ele nasce longe, o som toca e só depois ele corre.
+**Medido no jogo em 02/01/2027, com ele correndo desde o início:** uns 7 m/s e cerca de 4 s entre o primeiro som e a chegada, com o jogador parado. É pouco para reagir. No final de ataque, ele seguiu o jogador pelas curvas; a partida parou antes de dar para ver se mata.
+
+**Versão seguinte, ainda não testada:** ele vem andando e dispara a 12 m do jogador ou depois de 5 s, o que vier primeiro. Alvo: pelo menos 6 s do primeiro som até encostar. Há 4 armários junto do corredor do laboratório, entre x 21 e 25.
+
+Conta antiga, antes de medir a corrida: o áudio tem 15 s. A 3,6 m/s, ele correria uns 54 m, e o corredor tem 36 m. **Decidido pelo Gabryel em 02/01/2027:** não cortar o áudio. Primeiro testar com os 36 m. Se não couber, o áudio começa antes da corrida e esse tempo é descontado; ele nasce longe, o som toca e só depois ele corre.
 
 - **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
 - **Confirmado no jogo:** o `NPC_WithdrawAlien` funciona com ele como aliado. Nas 2 fugas, correu uns 15 m até a saída mais próxima, a cerca de 3,6 m/s, e sumiu ao chegar aos bastidores.
@@ -169,7 +173,11 @@ Como cumprir (sugestão): para a cena das costas, chance baixa a cada entrada na
 ## Regras de som
 
 - **Volume:** ver a regra no `CLAUDE.md`. Medido neste PC: os sons originais dos nossos eventos ficam entre -35 e -26 LUFS. O `audio.ps1` ainda usa -20, que é alto demais para a regra; falta trocar e testar.
-- **Som de quem se move** (`passagem`, `perseguicao`): começa baixo, cresce quando ele chega perto e cai quando se afasta. Primeiro, tentar o som 3D preso ao Alien, deixando o jogo cuidar da distância. O `Sound.object_position` ligado ao Alien é o que o jogo usa em coisas que se mexem, e o evento tem alcance de 50 m. O Gabryel confirmou a regra em 02/01/2027: aumenta ao chegar perto, diminui ao se afastar, em todos os áudios. Só se não funcionar, gravar a subida e a descida no arquivo.
+- **Som de quem se move** (`passagem`, `perseguicao`), regra do Gabryel: começa baixo, cresce quando ele chega perto e cai quando se afasta, em todos os áudios. São duas condições, e as duas precisam ser conferidas:
+  1. `Sound.object_position` ligado ao Alien. Isso só dá a direção certa.
+  2. Um evento cuja atenuação muda com a distância. A curva está no banco de som (objeto tipo 14) e deve ser lida antes de escolher o evento.
+  - **Não serve:** `play_m11_alienattack01` e o evento do Dexter herdam a mesma curva plana, com volume fixo de 0 a 50 m. No Dexter funciona porque ele fica parado.
+  - **Em uso na perseguição:** `play_android_electrocuted`. Pela curva lida no banco, volume cheio até 1,7 m, silêncio aos 30 m e som mais abafado de longe. Falta ouvir no jogo.
 - **Doppler:** fica para outro mod, em que ele corra acelerado.
 
 Banheiros contam como sala pequena. Dentro do duto, o jogador não tem para onde fugir: usar só som por enquanto.

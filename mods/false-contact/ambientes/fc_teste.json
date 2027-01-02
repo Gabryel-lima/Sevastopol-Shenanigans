@@ -3,7 +3,7 @@
   "origem": "PRODUCTION/SCI_HOSPITALLOWER",
   "sons": [
     {"evento": "play_alien_attack_lower_pre_movement", "arquivo": "FC_DEXTER.wav"},
-    {"evento": "play_m11_alienattack01", "arquivo": "FC_LULA.wav"}
+    {"evento": "play_android_electrocuted", "arquivo": "FC_LULA.wav"}
   ],
   "parametros": [
     {

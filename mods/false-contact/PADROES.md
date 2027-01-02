@@ -125,6 +125,16 @@ O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao p
 
 Na versão montada ele não ataca. **Decidido pelo Gabryel em 02/01/2027:** ele às vezes vem para matar de verdade, e isso entra depois do teste da aproximação. Se não alcançar o jogador em 15 s, encerra do mesmo jeito.
 
+**Como deve ficar**, descrito pelo Gabryel em 02/01/2027:
+
+1. Ele nasce num lugar com caminho livre até o jogador.
+2. O som já se ouve de longe e fica mais alto conforme ele chega. A distância de saída é calculada com a velocidade dele, para que ele encoste no fim do áudio.
+3. Até o último instante, o jogador não sabe se vai morrer.
+4. **Se for matar:** mata ali, sem tempo de reação.
+5. **Se não for:** para na frente do jogador, muda de rota como se ele não estivesse ali, entra na saída mais próxima e some. O ritmo do jogo continua.
+
+Conta a fechar: o áudio tem 15 s. A 3,6 m/s, ele correria uns 54 m, e o corredor tem 36 m. Se a velocidade se confirmar, usar só um trecho do áudio.
+
 - **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
 - **Confirmado no jogo:** o `NPC_WithdrawAlien` funciona com ele como aliado. Nas 2 fugas, correu uns 15 m até a saída mais próxima, a cerca de 3,6 m/s, e sumiu ao chegar aos bastidores.
 - **Confirmado no jogo:** `CMD_Follow.entered_inner_radius` disparou logo no nascimento, com o jogador a mais de 20 m, e ficou alternando com `exitted_outer_radius`. A cena acabava em pouco mais de 1 s. Trocado pela medida de distância (`CHR_IsWithinRange`).

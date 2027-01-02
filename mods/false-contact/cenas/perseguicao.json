@@ -14,7 +14,6 @@
     {"ref": "FP_Calmo", "function": "NPC_set_behaviour_tree_flags", "name": "FP_Calmo", "parameters": {"BehaviourTreeFlag": "NEVER_AGGRESSIVE", "FlagSetting": true}},
     {"ref": "FP_SemEmboscada", "function": "NPC_set_behaviour_tree_flags", "name": "FP_SemEmboscada", "parameters": {"BehaviourTreeFlag": "BLOCK_AMBUSH_AND_KILLTRAPS", "FlagSetting": true}},
     {"ref": "FP_Jogador", "function": "VariableThePlayer", "name": "FP_Jogador"},
-    {"ref": "FP_Corre", "function": "CMD_Follow", "name": "FP_Corre", "parameters": {"override_all_ai": true, "move_type": "RUN", "inner_radius": 1.5, "outer_radius": 3.0}},
     {"ref": "FP_Audio", "function": "Sound", "name": "FP_Audio", "parameters": {"sound_event": "play_m11_alienattack01", "is_static_ambience": false, "start_on": false, "start_on_reset": false, "restore_on_checkpoint": false}},
     {"ref": "FP_Chegou", "function": "LogicOnce", "name": "FP_Chegou"},
     {"ref": "FP_Encosta", "function": "TriggerDelay", "name": "FP_Encosta", "parameters": {"Sec": 1.0}},
@@ -29,7 +28,10 @@
     {"ref": "FP_Mede", "function": "TriggerDelay", "name": "FP_Mede", "parameters": {"Sec": 0.25}},
     {"ref": "FP_Quem", "function": "TriggerBindCharacter", "name": "FP_Quem"},
     {"ref": "FP_Distancia", "function": "CHR_IsWithinRange", "name": "FP_Distancia", "parameters": {"Radius": 2.2, "Range_test_shape": "SPHERE"}},
-    {"ref": "FP_Rapido", "function": "NPC_SetLocomotionTargetSpeed", "name": "FP_Rapido", "parameters": {"Speed": "FASTEST"}}
+    {"ref": "FP_Rapido", "function": "NPC_SetLocomotionTargetSpeed", "name": "FP_Rapido", "parameters": {"Speed": "FASTEST"}},
+    {"ref": "FP_Destino", "function": "PositionMarker", "name": "FP_Destino", "position": [-34.5, 0, 0], "rotation": [0, -90, 0]},
+    {"ref": "FP_Vai", "function": "CMD_GoTo", "name": "FP_Vai", "parameters": {"override_all_ai": true, "move_type": "RUN", "arrived_radius": 1.0, "disallow_traversal": true, "start_instantly": true}},
+    {"ref": "FP_Perto", "function": "PlayerTriggerBox", "name": "FP_Perto", "parameters": {"half_dimensions": [12, 1.5, 5], "enable_on_reset": true}, "position": [-3.5, 0, 0]}
   ],
   "links": [
     {"from": "FP_Zona", "param": "on_entered", "to": "FP_Trava", "to_param": "trigger"},
@@ -46,14 +48,11 @@
     {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_Aliado", "to_param": "set"},
     {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_Calmo", "to_param": "trigger"},
     {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_SemEmboscada", "to_param": "trigger"},
-    {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_Corre", "to_param": "apply_start"},
     {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_Audio", "to_param": "start"},
     {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Aliado", "to_param": "set"},
     {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Calmo", "to_param": "trigger"},
     {"from": "FP_Alien", "param": "finished respawning", "to": "FP_SemEmboscada", "to_param": "trigger"},
-    {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Corre", "to_param": "apply_start"},
     {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Audio", "to_param": "start"},
-    {"from": "FP_Corre", "param": "Waypoint", "to": "FP_Jogador", "to_param": "reference"},
     {"from": "FP_Audio", "param": "object_position", "to": "FP_Alien", "to_param": "npc_reference"},
     {"from": "FP_Limite", "param": "delayed_trigger", "to": "FP_Chegou", "to_param": "trigger"},
     {"from": "FP_Chegou", "param": "on_success", "to": "FP_Limite", "to_param": "abort"},
@@ -64,7 +63,6 @@
     {"from": "FP_SortFim", "param": "Random_2", "to": "FP_Solta", "to_param": "trigger"},
     {"from": "FP_SortFim", "param": "Random_2", "to": "FP_LimiteFuga", "to_param": "trigger"},
     {"from": "FP_Solta", "param": "characters", "to": "FP_Alien", "to_param": "npc_reference"},
-    {"from": "FP_Solta", "param": "bound_trigger", "to": "FP_Corre", "to_param": "apply_stop"},
     {"from": "FP_Solta", "param": "bound_trigger", "to": "FP_Retira", "to_param": "trigger"},
     {"from": "FP_Solta", "param": "bound_trigger", "to": "FP_Escondido", "to_param": "apply_start"},
     {"from": "FP_Escondido", "param": "state_set", "to": "FP_Alien", "to_param": "despawn_npc"},
@@ -89,6 +87,14 @@
     {"from": "FP_Distancia", "param": "In_range", "to": "FP_Chegou", "to_param": "trigger"},
     {"from": "FP_Distancia", "param": "Out_of_range", "to": "FP_Mede", "to_param": "trigger"},
     {"from": "FP_Chegou", "param": "on_success", "to": "FP_Mede", "to_param": "abort"},
-    {"from": "FP_Alien", "param": "despawned", "to": "FP_Mede", "to_param": "abort"}
+    {"from": "FP_Alien", "param": "despawned", "to": "FP_Mede", "to_param": "abort"},
+    {"from": "FP_Alien", "param": "finished_spawning", "to": "FP_Vai", "to_param": "apply_start"},
+    {"from": "FP_Alien", "param": "finished respawning", "to": "FP_Vai", "to_param": "apply_start"},
+    {"from": "FP_Vai", "param": "Waypoint", "to": "FP_Destino", "to_param": "reference"},
+    {"from": "FP_Vai", "param": "failed", "to": "FP_Vai", "to_param": "apply_start"},
+    {"from": "FP_Vai", "param": "succeeded", "to": "FP_Chegou", "to_param": "trigger"},
+    {"from": "FP_Solta", "param": "bound_trigger", "to": "FP_Vai", "to_param": "apply_stop"},
+    {"from": "FP_Perto", "param": "on_entered", "to": "FP_DeNovo", "to_param": "abort"},
+    {"from": "FP_Perto", "param": "on_entered", "to": "FP_Pausa", "to_param": "trigger"}
   ]
 }

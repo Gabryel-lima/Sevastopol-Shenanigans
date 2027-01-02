@@ -114,9 +114,9 @@ O que mais saiu desses testes:
 
 ## Perseguição no corredor
 
-Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, nivelado em -24,5 LUFS). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`. **Primeiro teste em 02/01/2027: a fuga funcionou, a aproximação não.**
+Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, nivelado em -24,5 LUFS). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`. **Dois testes em 02/01/2027: a fuga funcionou, a aproximação ainda não.**
 
-O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 27,5`, ele nasce 18 m atrás, fora da câmera, e vem correndo com o áudio preso nele. A cena mede a distância a cada 0,25 s; a 2,2 m, espera 1 s e sorteia o final:
+O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 27,5`, ele nasce 18 m atrás, fora da câmera, e corre até a outra ponta com o áudio preso nele. A cena mede a distância a cada 0,25 s; a 2,2 m, espera 1 s e sorteia o final:
 
 | Final | Chance | Como |
 |---|---|---|
@@ -128,7 +128,10 @@ Na versão montada ele não ataca. **Decidido pelo Gabryel em 02/01/2027:** ele 
 - **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
 - **Confirmado no jogo:** o `NPC_WithdrawAlien` funciona com ele como aliado. Nas 2 fugas, correu uns 15 m até a saída mais próxima, a cerca de 3,6 m/s, e sumiu ao chegar aos bastidores.
 - **Confirmado no jogo:** `CMD_Follow.entered_inner_radius` disparou logo no nascimento, com o jogador a mais de 20 m, e ficou alternando com `exitted_outer_radius`. A cena acabava em pouco mais de 1 s. Trocado pela medida de distância (`CHR_IsWithinRange`).
-- **Hipótese:** que ele alcance o jogador com o `CMD_Follow`, e que `NPC_SetLocomotionTargetSpeed` em `FASTEST` o deixe mais rápido.
+- **Confirmado no jogo:** `CMD_Follow` não serviu para levá-lo até o jogador. Com o jogador longe, em 2 aparições ele ficou parado 15 s onde nasceu e, em 1, saiu correndo mas entrou por uma passagem. Trocado por `CMD_GoTo` correndo até um ponto no fim do corredor, sem passagens.
+- **Confirmado nos níveis originais:** `CMD_GoTo` até um `PositionMarker` (448 usos) e correndo (106 usos).
+- **Corrigido, falta conferir:** em 3 aparições ele nasceu ao lado do jogador, que voltava pelo corredor. Agora não nasce com o jogador a menos de uns 15 m do ponto.
+- **Hipótese:** que ele chegue ao jogador com o `CMD_GoTo`, e que `NPC_SetLocomotionTargetSpeed` em `FASTEST` o deixe mais rápido.
 - **Falta medir:** a velocidade na perseguição, para acertar a distância de saída com o tempo do áudio.
 
 ## Falso ou verdadeiro?
@@ -156,7 +159,7 @@ Como cumprir (sugestão): para a cena das costas, chance baixa a cada entrada na
 ## Regras de som
 
 - **Volume:** ver a regra no `CLAUDE.md`. Medido neste PC: os sons originais dos nossos eventos ficam entre -35 e -26 LUFS. O `audio.ps1` ainda usa -20, que é alto demais para a regra; falta trocar e testar.
-- **Som de quem se move** (`passagem`, `perseguicao`): começa baixo, cresce quando ele chega perto e cai quando se afasta. Primeiro, tentar o som 3D preso ao Alien, deixando o jogo cuidar da distância. Só se não funcionar, gravar a subida e a descida no arquivo.
+- **Som de quem se move** (`passagem`, `perseguicao`): começa baixo, cresce quando ele chega perto e cai quando se afasta. Primeiro, tentar o som 3D preso ao Alien, deixando o jogo cuidar da distância. O `Sound.object_position` ligado ao Alien é o que o jogo usa em coisas que se mexem, e o evento tem alcance de 50 m. O Gabryel confirmou a regra em 02/01/2027: aumenta ao chegar perto, diminui ao se afastar, em todos os áudios. Só se não funcionar, gravar a subida e a descida no arquivo.
 - **Doppler:** fica para outro mod, em que ele corra acelerado.
 
 Banheiros contam como sala pequena. Dentro do duto, o jogador não tem para onde fugir: usar só som por enquanto.

@@ -1,4 +1,4 @@
-# ganho com limitador: python lim.py entrada saida ganho_db  (teto -1 dBFS, antecipa 5 ms, solta em 80 ms)
+# ganho com limitador: python volume.py entrada saida ganho_db  (teto -1 dBFS, antecipa 5 ms, solta em 80 ms)
 import wave,array,sys,math
 from collections import deque
 w=wave.open(sys.argv[1]); p=w.getparams(); s=array.array("h",w.readframes(p.nframes)); w.close(); assert p.sampwidth==2 and p.nchannels==1

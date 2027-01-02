@@ -116,14 +116,14 @@ O que mais saiu desses testes:
 
 Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, em -11,5 LUFS com pico de -1 dBFS, feito com `ambientes/volume.py`; em -24,5 LUFS o Gabryel achou baixo demais, e em -13,6 os passos ainda cobriam um pouco). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`. **Aprovada pelo Gabryel jogando, em 02/01/2027.** Só o último ajuste, o volume de perto, ainda não foi ouvido.
 
-O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 27,5`, ele nasce 18 m atrás, fora da câmera, e corre até a outra ponta com o áudio preso nele. A cena mede a distância a cada 0,25 s; a 2,2 m, espera 1 s e sorteia o final:
+O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 27,5`, ele nasce 18 m atrás, fora da câmera, e vem andando com o áudio preso nele; depois dispara até a outra ponta. A cena mede a distância a cada 0,25 s; a 2,2 m, sorteia o final:
 
 | Final | Chance | Como |
 |---|---|---|
-| Some | 50% | Áudio para e ele desaparece |
-| Foge | 50% | Áudio para e ele se retira pelo `NPC_WithdrawAlien`, o comando que o jogo usa com o original. Some ao chegar aos bastidores ou em 20 s |
+| Ataca | 50% | Vira inimigo e caça com os próprios sentidos. Depois de 40 s, some quando estiver a mais de 6 m |
+| Foge | 50% | Depois de 1 s, ele se retira pelo `NPC_WithdrawAlien`, o comando que o jogo usa com o original. O áudio continua e some com a distância. Ele desaparece ao chegar aos bastidores ou em 20 s |
 
-Na versão montada ele não ataca. **Decidido pelo Gabryel em 02/01/2027:** ele às vezes vem para matar de verdade, e isso entra depois do teste da aproximação. Se não alcançar o jogador em 15 s, encerra do mesmo jeito.
+Se não alcançar o jogador em 20 s, sorteia o final do mesmo jeito.
 
 **Como deve ficar**, descrito pelo Gabryel em 02/01/2027:
 

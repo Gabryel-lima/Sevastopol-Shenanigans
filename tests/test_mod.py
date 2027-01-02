@@ -47,7 +47,7 @@ class ModTests(unittest.TestCase):
     def setUp(self):
         self.t = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.t)
         self.repo = self.t / "repo com espaço"; self.repo.mkdir()
-        shutil.copy(REPO / "mod.ps1", self.repo); shutil.copytree(REPO / "mods", self.repo / "mods")
+        [shutil.copy(REPO / f, self.repo) for f in ("mod.ps1", "Find-Game.ps1")]; shutil.copytree(REPO / "mods", self.repo / "mods")
         self.rel = self.repo / "mods/false-contact/releases"
         for f in self.rel.glob("*"): f.unlink()
         self.game = self.t / "Epic/AlienIsolation"; self.level = self.game / "DATA/ENV/PRODUCTION/HUB"
@@ -109,8 +109,42 @@ class ModTests(unittest.TestCase):
         self.assertEqual({m["id"]: m["status"] for m in self.state()["mods"]}["id0.1.0"], "active")
     def test_edited_and_own_changes_stop(self):
         self.first(); self.omp("0.1.0"); self.set(plan={"edited_since_installed": ["A.PAK"]}); self.run_mod("install", ok=False)
-        self.set(plan={"own_changes_combined": ["A.PAK"]}); self.run_mod("install", ok=False, force=False, stdin="N\n")
+        self.set(plan={"own_changes_combined": ["A.PAK"]}); self.assertIn("mudanças suas", self.run_mod("install", ok=False, force=False, stdin="S\nN\n"))
         self.assertFalse([l for l in self.state()["log"] if l["action"] == "apply" and not l.get("dry_run")])
+    def other(self, v=None):
+        d = self.repo / "mods/outro-mod"; (d / "releases").mkdir(parents=True, exist_ok=True)
+        (d / "mod.json").write_text(json.dumps({"name": "Outro Mod", "author": "Gabryel-lima", "description": "d", "levels": []}))
+        if v: (d / f"releases/outro-mod-{v}.omp").write_text(json.dumps({"id": "ot" + v, "name": "Outro Mod", "author": "Gabryel-lima", "version": v}))
+    def ids(self): return {m["id"]: m["status"] for m in self.state()["mods"]}
+    def applies(self): return [l["enabled"] for l in self.state()["log"] if l["action"] == "apply" and not l.get("dry_run")]
+    def test_menu_installs_several_at_once(self):
+        self.first(); self.omp("0.1.0"); self.other("0.2.0")
+        out = self.run_mod("install", stdin="9\n1,2\n"); self.assertIn("números de 1 a 2", out)
+        self.assertEqual(self.ids(), {"id0.1.0": "active", "ot0.2.0": "active"}); self.assertEqual(len(self.applies()), 1)
+        self.omp("0.3.0"); self.run_mod("install", "-Mod", "false-contact,outro-mod")
+        self.assertEqual(self.applies()[-1], ["id0.3.0", "ot0.2.0"])
+        self.run_mod("uninstall", stdin="1\n"); self.assertEqual(self.ids(), {"ot0.2.0": "active"})
+        self.run_mod("uninstall", "-Mod", "todos"); self.assertEqual(self.ids(), {})
+    def test_menu_cancel_and_install_one(self):
+        self.first(); self.omp("0.1.0"); self.other("0.2.0"); self.run_mod("install", ok=False, stdin="\n")
+        self.assertEqual(self.state()["log"], [])
+        self.run_mod("install", "-Mod", "outro-mod"); self.assertEqual(self.ids(), {"ot0.2.0": "active"})
+    def test_mod_without_package(self):
+        self.first(); self.omp("0.1.0"); self.other()
+        self.assertIn("outro-mod", self.run_mod("install", "-Mod", "false-contact,outro-mod", ok=False)); self.assertEqual(self.state()["log"], [])
+        self.run_mod("install", "-Mod", "todos"); self.assertEqual(self.ids(), {"id0.1.0": "active"})
+    def test_install_asks_first(self):
+        self.first(); self.omp("0.1.0"); self.run_mod("install", ok=False, force=False, stdin="N\n")
+        self.assertEqual(self.state()["log"], []); self.assertFalse(self.bk.exists())
+    def test_find(self):
+        self.assertIn(str(self.game), self.run_mod("find", "-GamePath", str(self.game))); self.assertIn(str(self.game), self.run_mod("status"))
+    def test_search(self):
+        r = subprocess.run([PWSH, "-NoProfile", "-File", str(REPO / "tests/Find-Game.Tests.ps1")], env=self.env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn("testes ok", r.stdout)
+    def test_every_mod_has_installer(self):
+        for j in (REPO / "mods").glob("*/mod.json"):
+            for f in ("install.cmd", "uninstall.cmd"):
+                self.assertEqual((j.parent / f).read_bytes(), (REPO / "mods/false-contact" / f).read_bytes())
     def test_wrong_install_refused(self):
         self.first(); self.omp("0.1.0"); self.set(game="/outro"); self.run_mod("install", ok=False)
         self.assertEqual(self.state()["log"], [])

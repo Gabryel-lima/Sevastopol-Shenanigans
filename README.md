@@ -27,9 +27,25 @@ cd Sevastopol-Shenanigans
 
 O `setup.cmd` (também funciona com dois cliques) acha o jogo, faz o primeiro backup e registra o jogo no OpenCAGE. Deixe o jogo e o OpenCAGE fechados.
 
-`.\mod.cmd help` lista os outros comandos: `status`, `backup`, `restore`, `export`, `install`, `update` e `uninstall`.
+### Instalar os mods
 
-No Windows, só `setup` e `backup` foram testados com o jogo real; o resto, com jogo e OpenCAGE simulados. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`). O ritmo e as cenas têm simulações próprias: `test_ritmo.py`, `test_cenas.py` e `test_conjunto.py`, na mesma pasta. `test_pinos.py` confere os nomes de nós e pinos com um clone do CathodeLib (instruções no arquivo).
+Ainda não há pacote para instalar: o instalador avisa isso e para. Quando houver, com o jogo fechado e a Steam aberta:
+
+| Dois cliques em | Faz |
+|---|---|
+| `install.cmd` | Instala. Com mais de um mod, mostra a lista para escolher um, vários ou todos |
+| `mods\<mod>\install.cmd` | Instala só aquele mod |
+| `uninstall.cmd`, nos mesmos lugares | Remove; os outros mods continuam |
+
+Pelo terminal: `.\mod.cmd install -Mod false-contact,outro-mod`, ou `-Mod todos`.
+
+O jogo é procurado nas lojas, depois nas pastas de costume de cada disco e, por fim, nos discos inteiros. A pasta achada fica em `config.local.json`, fora do Git. `.\mod.cmd find` procura de novo e só mostra onde está. Para apontar na mão: `-GamePath "D:\pasta do jogo"`.
+
+Para criar outro mod, faça uma pasta em `mods` com um `mod.json` e copie para ela o `install.cmd` e o `uninstall.cmd` do `false-contact`, sem mudar nada: eles usam o nome da pasta.
+
+`.\mod.cmd help` lista os outros comandos: `status`, `backup`, `restore`, `export` e `update`.
+
+No Windows, só `setup` e `backup` foram testados com o jogo real; o resto, inclusive os instaladores e a busca nova, só com jogo e OpenCAGE simulados no Linux. Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`). O ritmo e as cenas têm simulações próprias: `test_ritmo.py`, `test_cenas.py` e `test_conjunto.py`, na mesma pasta. `test_pinos.py` confere os nomes de nós e pinos com um clone do CathodeLib (instruções no arquivo).
 
 ### Sons
 

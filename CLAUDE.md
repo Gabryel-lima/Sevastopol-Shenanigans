@@ -20,6 +20,7 @@ Ler `ROTEIRO.md` primeiro: decisões, próximo passo e perguntas em aberto. Depo
 - Merge na `main` sem pedir, depois de revisar o diff e passar os testes (autorizado pelo Gabryel em 30/12/2026). Não fazer merge com teste falhando, arquivo do jogo ou gravação pessoal. A documentação precisa dizer o que não foi testado no jogo.
 
 ## Técnica
-- `mod.ps1` precisa rodar no Windows PowerShell 5.1: UTF-8 com BOM, sem `??`, `&&` ou operador ternário.
-- Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`; usam jogo e OpenCAGE falsos), `test_audio.py` (`pwsh` e `ffmpeg`), `test_ritmo.py`, `test_cenas.py` e `test_conjunto.py` (simulações), `test_pinos.py` (nomes de pinos; exige `CATHODELIB=<clone do CathodeLib>`).
+- A busca do jogo fica só no `Find-Game.ps1` (mesmo algoritmo do TurboTraffic-IV). Mod novo: pasta em `mods/` com `mod.json` e os mesmos `install.cmd` e `uninstall.cmd` do `false-contact`.
+- `mod.ps1` e `Find-Game.ps1` precisam rodar no Windows PowerShell 5.1: UTF-8 com BOM, sem `??`, `&&` ou operador ternário.
+- Testes: `python3 tests/test_mod.py` (Linux ou macOS, com `pwsh`; usam jogo e OpenCAGE falsos; inclui `Find-Game.Tests.ps1`, que também roda sozinho no Windows), `test_audio.py` (`pwsh` e `ffmpeg`), `test_ritmo.py`, `test_cenas.py` e `test_conjunto.py` (simulações), `test_pinos.py` (nomes de pinos; exige `CATHODELIB=<clone do CathodeLib>`).
 - Com o OpenCAGE instalado: `claude mcp add opencage -- "<pasta do OpenCAGE>\OpenCAGE.MCP.exe"`.

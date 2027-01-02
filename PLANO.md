@@ -84,9 +84,12 @@ A árvore do brief tem mais de 20 pastas para zero mods. `shared/` só faz senti
 sevastopol-shenanigans/
 ├── PLANO.md            este documento
 ├── mod.cmd / mod.ps1   automação (seção 8)
+├── Find-Game.ps1       busca do jogo, uma só para todos os mods
+├── install.cmd         instala um ou mais mods, escolhidos numa lista (e uninstall.cmd)
 ├── tests/              testes da automação
 └── mods/false-contact/
     ├── mod.json        nome, autor e níveis que entram no pacote
+    ├── install.cmd     instala só este mod (e uninstall.cmd); igual em todos
     ├── audio/          originais/ (escolhidos), prontos/ (gerados, fora do Git), provisorios/ (sintéticos)
     └── releases/       false-contact-X.Y.Z.omp
 ```
@@ -107,22 +110,23 @@ Baseada no `Install-TurboTrafficIV.ps1`.
 | Comando | Faz |
 |---|---|
 | `mod setup` | Acha o jogo, faz o primeiro backup e registra o jogo no OpenCAGE (`OpenCAGE Settings.json`, com cópia `.bak`) |
+| `mod find` | Procura o jogo de novo e mostra onde está. Não altera o jogo. |
 | `mod status` | Mostra jogo, loja, OpenCAGE, saves e backups. Não altera o jogo. |
 | `mod backup [-Level X]` | Copia `AI.exe`, saves e, se pedido, um nível para `%USERPROFILE%\AlienIsolationMods\backups` |
 | `mod restore -Item Exe\|Saves\|Level` | Devolve do backup, guardando antes o estado atual |
 | `mod export -Version X.Y.Z` | Gera o `.omp` a partir do que foi salvo no editor |
-| `mod install` | Instala o pacote mais novo no lugar do anterior |
+| `mod install [-Mod a,b\|todos]` | Instala o pacote mais novo no lugar do anterior. Sem `-Mod` e com mais de um mod, pergunta quais |
 | `mod update` | `git pull` e depois `install` |
-| `mod uninstall` | Remove o mod; os outros continuam |
+| `mod uninstall [-Mod a,b\|todos]` | Remove os mods escolhidos; os outros continuam |
 
-**Diferença para o GTA IV.** Lá o mod são arquivos soltos: instalar é copiar. Aqui o mod são mudanças *dentro* dos arquivos do nível; copiar por cima apagaria outros mods e edições. Por isso o script entrega o `.omp` ao Mod Manager do OpenCAGE, via `OpenCAGE.MCP.exe`.
+**Diferença para o GTA IV.** Lá o mod são arquivos soltos: instalar é copiar. Aqui o mod são mudanças *dentro* dos arquivos do nível; copiar por cima apagaria outros mods e edições. Por isso o script entrega o `.omp` ao Mod Manager do OpenCAGE, via `OpenCAGE.MCP.exe`. Vários mods entram numa aplicação só: ou entram todos, ou o jogo continua como estava.
 
 **Dois ciclos distintos.** Desenvolvendo: editar no OpenCAGE, salvar, testar, sem `install`. Distribuindo: `export`, commit, e nas outras máquinas `update`.
 
 **IDs.** O OpenCAGE dá um ID novo a cada exportação. O `install` reconhece a versão anterior por nome e autor, aplica a nova e só então remove a velha. Por isso, não mudar `name`/`author` do `mod.json` depois da primeira versão.
 
-**Verificação.** 14 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. No Windows 11, com PowerShell 5.1, jogo da Epic e OpenCAGE reais, rodaram `setup` e `backup` (com e sem nível); os outros comandos, não. O caminho dos saves na Epic foi confirmado: o jogo criou `%LOCALAPPDATA%\The Creative Assembly\Alien Isolation` na primeira abertura.
+**Verificação.** 21 testes em Linux (PowerShell 7) com jogo e OpenCAGE simulados. No Windows 11, com PowerShell 5.1, jogo da Epic e OpenCAGE reais, rodaram `setup` e `backup` (com e sem nível), antes da troca da busca em 02/01/2027; os outros comandos, a busca nova e os `install.cmd`, não. O caminho dos saves na Epic foi confirmado: o jogo criou `%LOCALAPPDATA%\The Creative Assembly\Alien Isolation` na primeira abertura.
 
-**Busca do jogo.** Em três etapas, parando na primeira que acha: registros das lojas e do Windows, pastas típicas de cada loja em todos os discos e na pasta do usuário, e varredura por `AI.exe` até 6 pastas de profundidade. Só vale se houver `DATA\ENV` ao lado. No PC do Gabryel cada etapa achou o jogo sozinha, a varredura do disco C em 1,5 s. As pastas da GOG e da Xbox não foram testadas com o jogo.
+**Busca do jogo.** `Find-Game.ps1`, com o mesmo algoritmo do TurboTraffic-IV. Em três etapas, parando na primeira que acha: registros das lojas e do Windows, pastas típicas de cada loja em todos os discos e na pasta do usuário, e varredura por `AI.exe` até 8 pastas de profundidade, com barra de progresso. Só vale se houver `DATA\ENV` ao lado. Na versão anterior, no PC do Gabryel, cada etapa achou o jogo sozinha; a atual ainda não rodou lá. As pastas da GOG e da Xbox não foram testadas com o jogo.
 
 **Pasta dos backups.** Fica em `%USERPROFILE%`, não em `%LOCALAPPDATA%`: o que o app do Claude grava ali vai para uma pasta só dele, apagada junto com o app.

@@ -48,7 +48,7 @@ As perguntas sem resposta usam a sugestão. Nenhuma trava o teste 1.
 
 | # | Situação | Ideia que cabe | Som (pasta) | Como reconhecer | Pergunta para o Gabryel | Sugestão |
 |---|---|---|---|---|---|---|
-| 1 | **Corredor reto e longo** | Vem correndo por trás, chega perto e desiste | `perseguicao` | Eco de corredor ou corredor longo, mais conferência do comprimento | Ele passa direto pelo jogador ou para e volta? | Passa direto e some na próxima porta |
+| 1 | **Corredor reto e longo** | Vem correndo por trás, chega perto e desiste | `perseguicao` | Eco de corredor ou corredor longo, mais conferência do comprimento | Respondido pelo Gabryel em 02/01/2027: chega bem perto e some, ou o áudio para e ele foge | Ver a seção "Perseguição no corredor" |
 | 2 | **Cruzamento ou curva** | Cruza correndo à frente, de um lado ao outro | `passagem` | À mão | Ele olha para o jogador no meio do caminho? | Não; só cruza |
 | 2b | **Curva que abre para um lugar maior** | Parado ao fundo, observando. A música só toca quando o jogador o vê ou chega perto (ideia do Gabryel) | `observador` (Dexter) | À mão | Respondido: olhar através de parede não dispara | **Aprovado pelo Gabryel jogando**: some um pouco depois da música. Grafo em [`cenas/observador.json`](cenas/observador.json) |
 | 2c | **Ele surge nas costas** | Num momento sorteado, aparece parado a 4 a 15 m, fora da câmera; o jogador se vira e ele está ali | `observador` | Vários pontos à mão em cada área | Respondido: não some quando o jogador chega perto | Ver abaixo |
@@ -111,6 +111,23 @@ O que mais saiu desses testes:
 - Os pinos de saída `Surgiu` e `Falhou` do ponto não chegaram à cena de cima, e `Acabou` chegou. A causa não foi achada. Sem eles, a trava de um por vez falhou e surgiram até 4 Aliens juntos. A cena agora é uma peça só, sem esses pinos.
 - A ordem de ataque disparou 14 vezes em uma partida, mas com a proteção contra morte ligada. Não prova que ele mata.
 - A lanterna começa descarregada quando se abre o nível direto. Só na `FC_TESTE`, o evento `DEBUG_Torch` põe uma bateria 4 s depois do começo, e `Battery_life_SECONDS` foi para 100000.
+
+## Perseguição no corredor
+
+Padrão 1. Pedido do Gabryel em 02/01/2027, com o áudio do Lula (`lula-vida-dura.mp3`, nivelado em -24,5 LUFS). Grafo: [`cenas/perseguicao.json`](cenas/perseguicao.json). Montada na `FC_TESTE`, **ainda não testada no jogo**.
+
+O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao passar de `x = 22`, ele nasce 23,5 m atrás, fora da câmera, e vem correndo com o áudio preso nele. Chega a cerca de 1,5 m, fica 1 s e sorteia o final:
+
+| Final | Chance | Como |
+|---|---|---|
+| Some | 50% | Áudio para e ele desaparece |
+| Foge | 50% | Áudio para e ele se retira pelo `NPC_WithdrawAlien`, o comando que o jogo usa com o original. Some ao chegar aos bastidores ou em 20 s |
+
+Nesta cena ele não ataca. Se não alcançar o jogador em 14 s, encerra do mesmo jeito.
+
+- **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
+- **Hipótese:** que o Alien obedeça ao `CMD_Follow`, e que se retire estando como aliado do jogador.
+- **Falta medir:** a velocidade dele, para acertar a distância de saída com o tempo do áudio.
 
 ## Regras de ritmo
 

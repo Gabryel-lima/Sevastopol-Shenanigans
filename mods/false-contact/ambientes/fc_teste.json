@@ -1,13 +1,16 @@
 {
   "nome": "FC_TESTE",
   "origem": "PRODUCTION/SCI_HOSPITALLOWER",
-  "som": {"evento": "play_alien_attack_lower_pre_movement", "arquivo": "FC_DEXTER.wav"},
+  "sons": [
+    {"evento": "play_alien_attack_lower_pre_movement", "arquivo": "FC_DEXTER.wav"},
+    {"evento": "play_m11_alienattack01", "arquivo": "FC_LULA.wav"}
+  ],
   "parametros": [
     {
-      "porque": "Comeco do teste fora da area da cena, olhando para o saguao",
+      "porque": "Comeco do teste no corredor da perseguicao. Para o evento Dexter: [78.4, 0.52, -46.1]",
       "composite": "LEVEL_Composites\\SCI_HospitalLower\\MISSIONS_HospitalLower",
       "entity": "Spawn_FromSciHub",
-      "parameters": {"position": {"position": [78.4, 0.52, -46.1], "rotation": [0, -90, 0]}}
+      "parameters": {"position": {"position": [40, 0.52, -31.3], "rotation": [0, -90, 0]}}
     },
     {
       "porque": "Bateria da lanterna quase nao gasta (o original e 120 s)",
@@ -46,7 +49,7 @@
         {"from": "FT_Espera", "param": "delayed_trigger", "to": "FT_Salva", "to_param": "trigger"},
         {"from": "FT_Salva", "param": "player_spawn_position", "to": "FT_Lugar", "to_param": "reference"}
       ],
-      "position": [78.4, 0.52, -46.1]
+      "position": [40, 0.52, -31.3]
     },
     {
       "path": "FalseContact\\FT_Radar_Teste",
@@ -95,5 +98,8 @@
       ]
     }
   ],
-  "cenas": [{"arquivo": "../cenas/duvida.json", "position": [64.5, 0.5, -46]}]
+  "cenas": [
+    {"arquivo": "../cenas/duvida.json", "position": [64.5, 0.5, -46]},
+    {"arquivo": "../cenas/perseguicao.json", "position": [45.5, 0.5, -31.3]}
+  ]
 }

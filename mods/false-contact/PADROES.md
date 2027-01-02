@@ -123,13 +123,22 @@ O jogador anda pelo corredor de 36 m (`z = -31,3`, de `x = 46` a `x = 10`). Ao p
 | Some | 50% | Áudio para e ele desaparece |
 | Foge | 50% | Áudio para e ele se retira pelo `NPC_WithdrawAlien`, o comando que o jogo usa com o original. Some ao chegar aos bastidores ou em 20 s |
 
-Nesta cena ele não ataca. Se não alcançar o jogador em 15 s, encerra do mesmo jeito.
+Na versão montada ele não ataca. **Decidido pelo Gabryel em 02/01/2027:** ele às vezes vem para matar de verdade, e isso entra depois do teste da aproximação. Se não alcançar o jogador em 15 s, encerra do mesmo jeito.
 
 - **Confirmado nos níveis originais:** `CMD_Follow` correndo até o jogador (`ENG_TOWPLATFORM`) e `NPC_WithdrawAlien` (72 usos).
 - **Confirmado no jogo:** o `NPC_WithdrawAlien` funciona com ele como aliado. Nas 2 fugas, correu uns 15 m até a saída mais próxima, a cerca de 3,6 m/s, e sumiu ao chegar aos bastidores.
 - **Confirmado no jogo:** `CMD_Follow.entered_inner_radius` disparou logo no nascimento, com o jogador a mais de 20 m, e ficou alternando com `exitted_outer_radius`. A cena acabava em pouco mais de 1 s. Trocado pela medida de distância (`CHR_IsWithinRange`).
 - **Hipótese:** que ele alcance o jogador com o `CMD_Follow`, e que `NPC_SetLocomotionTargetSpeed` em `FASTEST` o deixe mais rápido.
 - **Falta medir:** a velocidade na perseguição, para acertar a distância de saída com o tempo do áudio.
+
+## Falso ou verdadeiro?
+
+Rumo dado pelo Gabryel em 02/01/2027. Ainda não montado.
+
+- O jogador não deve ter certeza de qual dos dois está vendo. Qualquer um pode vir para matar.
+- O verdadeiro continua sorrateiro e **sem música**. Dar para desconfiar pela música não é problema.
+- **Troca de lugar:** um pode sair de cena e o outro voltar no lugar dele.
+- **Hipótese para a troca:** o falso foge para os bastidores, e o verdadeiro é liberado perto da mesma saída. Falta ver como o jogo escolhe por onde o verdadeiro volta.
 
 ## Regras de ritmo
 
